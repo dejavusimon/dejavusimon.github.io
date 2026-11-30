@@ -167,7 +167,7 @@
 </head>
 <body>
   <button class="logo-btn" type="button" aria-expanded="false" aria-controls="contact" aria-label="Show contact info">
-    <img src="assets/logo.png" alt="">
+    <img src="/assets/logo.png" alt="">
     <svg class="nudge" viewBox="0 0 24 24" aria-hidden="true" shape-rendering="geometricPrecision">
       <path d="M6.76 24.00 L0.00 24.00 L0.00 0.00 L24.00 0.00 L24.00 6.76 L6.80 6.80Z" fill="#111"/>
     </svg>
@@ -338,7 +338,7 @@
         return out;
       }
       async function fetchAll() {
-        url = "vault.bin?v=" + Date.now(); size = 0;
+        url = "/vault.bin?v=" + Date.now(); size = 0;
         const first = await piece(0, PART - 1);
         let all;
         if (first.whole) all = first.whole;
