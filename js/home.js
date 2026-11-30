@@ -264,10 +264,24 @@
   // then the bar collapses over the next d pixels, exactly as before. ledeH() is 0 on a project page.
   const lede = document.querySelector(".lede");
   const ledeH = () => (lede && !body.classList.contains("lede-off")) ? lede.offsetHeight : 0;
+  // Once the grid has been reached, the opening screen is taken out for good: the page moves up
+  // by its height and the scroll by the same amount, so nothing shifts and there is no way back up.
+  // Locked when scrolling comes to rest past it, so a phone's momentum scroll isn't cut short.
+  let ledeDone = false, ledeTimer;
+  function lockLede() {
+    if (ledeDone || !lede) return;
+    const L = ledeH(); ledeDone = true;
+    body.classList.add("lede-off");
+    scrollTo({ top: Math.max(0, scrollY - L), behavior: "instant" });
+    stopTease();
+    collapse();
+  }
   function placeLede() {
     const L = ledeH(), y = Math.max(0, L - scrollY);
     root.style.setProperty("--lede-y", y + "px");
     root.style.setProperty("--lede-o", L ? clamp(1 - scrollY / (L * 0.7)).toFixed(3) : "1");
+    clearTimeout(ledeTimer);
+    if (L && scrollY >= L - 1) ledeTimer = setTimeout(() => { if (scrollY >= ledeH() - 1) lockLede(); }, 120);
   }
   lede?.querySelector(".lede-hint").addEventListener("click", () => scrollTo({ top: ledeH(), behavior: reduce ? "auto" : "smooth" }));
   let snapTimer;
@@ -613,7 +627,34 @@
     const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
     return Math.round(ra.top - rb.top) || ra.left - rb.left;
   });
-  flap.addEventListener("click", () => { if (workOpen) { if (BACKFLAP) goBack(); } else flip(); });
+  // Teaser: while the opening screen is up, the section card flips through its three names every
+  // 2 s (the card only; the page stays on Physical). It stops, back on the real side, once the
+  // grid is reached or the card is used.
+  let tease = 0, teaseTimer = 0;
+  function flapTo(cur, next, after) {
+    flipping = true;
+    renderFlap(cur, next);
+    const leaf = flap.querySelector(".flap-leaf");
+    leaf.animate([{ transform: "rotateX(0deg)" }, { transform: "rotateX(-180deg)" }], { duration: 520, easing: "cubic-bezier(.55, 0, .85, .35)" })
+      .finished.then(() => leaf.animate([{ transform: "rotateX(-180deg)" }, { transform: "rotateX(-168deg)" }, { transform: "rotateX(-180deg)" }],
+                                        { duration: 160, easing: "ease-out" }).finished)
+      .then(() => { renderFlap(next); flipping = false; after?.(); });
+  }
+  function teaseStep() {
+    if (ledeDone || workOpen || flipping || mode !== 0 || document.hidden) return;
+    const next = (tease + 1) % MODES.length;
+    flapTo(tease, next, () => { tease = next; });
+  }
+  function stopTease() {
+    clearInterval(teaseTimer); teaseTimer = 0;
+    const settle = () => { if (tease === mode) return; if (flipping) return setTimeout(settle, 120); const from = tease; tease = mode; flapTo(from, mode); };
+    settle();
+  }
+  if (lede && !reduce) teaseTimer = setInterval(teaseStep, 2000);
+  flap.addEventListener("click", () => {
+    if (teaseTimer || tease !== mode) { clearInterval(teaseTimer); teaseTimer = 0; if (flipping) return; renderFlap(tease = mode); }
+    if (workOpen) { if (BACKFLAP) goBack(); } else flip();
+  });
   flap.removeAttribute("aria-pressed");
 
   // ---------- 5. Work page (prototype) ----------
@@ -727,7 +768,7 @@
   }
   function openWork(card) {
     if (workOpen || workBusy) return;
-    workBusy = true; workOpen = true; workCard = card; savedY = scrollY;
+    workBusy = true; workOpen = true; workCard = card; savedY = Math.max(0, scrollY - ledeH());
     if (open) setOpen(false);
     clearTimeout(closeTimer); pending = null;
     const inner = card.querySelector(".work-card-inner");
@@ -758,7 +799,8 @@
         const alt = card.querySelector(`.face--front .panel--${targetPanel} .cover-sketch`)?.alt || "";
         sheetTitle.textContent = alt.split(",")[0] + " — project page";
         grid.hidden = true; page.hidden = false;
-        body.classList.add("lede-off"); scrollTo({ top: 0, behavior: "instant" }); collapse();   // nothing moves on screen
+        if (!ledeDone) { ledeDone = true; stopTease(); body.classList.add("lede-off"); }
+        scrollTo({ top: 0, behavior: "instant" }); collapse();          // the page is lined up at the top already
         grid.getAnimations().forEach(a => a.cancel());
         cards.forEach(el => el.getAnimations().forEach(a => { if (a.effect && a.effect.getKeyframes().some(k => "opacity" in k)) a.cancel(); }));
         card.style.visibility = ""; press?.cancel();
@@ -772,7 +814,7 @@
     const card = workCard, sr = sheet.getBoundingClientRect();
     const r1 = { left: sr.left, top: sr.top, width: sr.width, height: Math.min(sr.height, innerHeight - sr.top + 40) };
     // back to the grid, where it was
-    page.hidden = true; grid.hidden = false; body.classList.remove("is-work", "lede-off");
+    page.hidden = true; grid.hidden = false; body.classList.remove("is-work");
     active = -1; layoutGrid(false);
     scrollTo({ top: savedY, behavior: "instant" });
     collapse();
