@@ -644,32 +644,18 @@
     const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
     return Math.round(ra.top - rb.top) || ra.left - rb.left;
   });
-  // Teaser: while the opening screen is up, the section card flips through its three names every
-  // 2 s (the card only; the page stays on Physical). It stops, back on the real side, once the
-  // grid is reached or the card is used.
-  let tease = 0, teaseTimer = 0;
-  function flapTo(cur, next, after) {
-    flipping = true;
-    renderFlap(cur, next);
-    const leaf = flap.querySelector(".flap-leaf");
-    leaf.animate([{ transform: "rotateX(0deg)" }, { transform: "rotateX(-180deg)" }], { duration: 520, easing: "cubic-bezier(.55, 0, .85, .35)" })
-      .finished.then(() => leaf.animate([{ transform: "rotateX(-180deg)" }, { transform: "rotateX(-168deg)" }, { transform: "rotateX(-180deg)" }],
-                                        { duration: 160, easing: "ease-out" }).finished)
-      .then(() => { renderFlap(next); flipping = false; after?.(); });
-  }
+  // Teaser: while the opening screen is up, the page flips through its three sides every 3 s,
+  // exactly as if the card were tapped (backdrop, title card, ink, cards below). It stops once
+  // the grid is reached or the card is used, and the page stays on whatever side is showing.
+  let teaseTimer = 0;
   function teaseStep() {
-    if (ledeDone || workOpen || flipping || mode !== 0 || document.hidden) return;
-    const next = (tease + 1) % MODES.length;
-    flapTo(tease, next, () => { tease = next; });
+    if (ledeDone || workOpen || flipping || document.hidden) return;
+    flip();
   }
-  function stopTease() {
-    clearInterval(teaseTimer); teaseTimer = 0;
-    const settle = () => { if (tease === mode) return; if (flipping) return setTimeout(settle, 120); const from = tease; tease = mode; flapTo(from, mode); };
-    settle();
-  }
-  if (lede && !reduce) teaseTimer = setInterval(teaseStep, 2000);
+  function stopTease() { clearInterval(teaseTimer); teaseTimer = 0; }
+  if (lede && !reduce) teaseTimer = setInterval(teaseStep, 3000);
   flap.addEventListener("click", () => {
-    if (teaseTimer || tease !== mode) { clearInterval(teaseTimer); teaseTimer = 0; if (flipping) return; renderFlap(tease = mode); }
+    stopTease();
     if (workOpen) { if (BACKFLAP) goBack(); } else flip();
   });
   flap.removeAttribute("aria-pressed");
