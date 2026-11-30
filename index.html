@@ -128,7 +128,9 @@
     /* ---- QR codes (phones only): button top-right, sheet with three codes stacked in the middle ---- */
     .qr-btn, .qr-sheet { display: none; }
     @media (hover: none) and (pointer: coarse) {
-      .qr-btn { display: block; position: fixed; top: 14px; right: 14px; z-index: 3; width: 44px; height: 44px; padding: 9px;
+      /* button hidden for now; it shows only when the page is opened with #qr (see script) */
+      html.qr-on .qr-btn { display: block; }
+      .qr-btn { position: fixed; top: 14px; right: 14px; z-index: 3; width: 44px; height: 44px; padding: 9px;
                 border: 0; background: none; line-height: 0; -webkit-tap-highlight-color: transparent; }
       .qr-btn svg { width: 100%; height: 100%; }
       .qr-sheet { display: grid; place-items: center; position: fixed; inset: 0; z-index: 30;
@@ -437,6 +439,10 @@
       const btn = document.querySelector(".qr-btn"), sheet = document.querySelector(".qr-sheet");
       const set = on => { sheet.classList.toggle("open", on); sheet.setAttribute("aria-hidden", String(!on)); btn.setAttribute("aria-expanded", String(on)); };
       btn.addEventListener("click", () => set(true));
+      // QR codes are off by default. Open dejavusimon.github.io/#qr (e.g. a home-screen bookmark
+      // for events) to show the button and open the codes straight away.
+      const check = () => { if (location.hash === "#qr") { document.documentElement.classList.add("qr-on"); set(true); } };
+      check(); addEventListener("hashchange", check);
       sheet.querySelector(".qr-close").addEventListener("click", () => set(false));
       sheet.addEventListener("click", e => { if (e.target === sheet || e.target.classList.contains("qr-stack")) set(false); });
       addEventListener("keydown", e => { if (e.key === "Escape") set(false); });
