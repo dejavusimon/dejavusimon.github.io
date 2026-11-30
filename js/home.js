@@ -930,7 +930,7 @@
   });
   const smooth = el => { sqRO.observe(el); };
   root.classList.add("sq");
-  [hero, flap, sheet, ...cards].forEach(smooth);
+  [hero, flap, sheet, ...cards, ...document.querySelectorAll(".card-client")].forEach(smooth);
   window.__smooth = smooth;                                         // the zoom layers join as they are made
   // the top corners of the window the page scrolls under: the same curve, cut out of the bar
   {

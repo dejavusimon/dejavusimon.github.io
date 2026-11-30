@@ -451,8 +451,8 @@ html[data-variant="v3"] .flap-back { place-items: center; padding-left: 0; }
   .lede-logo { width: 45px; }
   .lede-block { gap: 20px; }
   .lede-full { display: none; }
-  /* phones: one image per line, the last line broken after "familiar,"; --u scales source pixels */
-  .lede-lines { --u: calc(min(100vw - 2 * var(--page-gutter), 340px) / 996); display: flex; flex-direction: column; gap: calc(30 * var(--u)); }
+  /* phones: the note re-broken into shorter lines; --u scales source pixels */
+  .lede-lines { --u: min(calc(min(100vw - 2 * var(--page-gutter), 340px) / 784), calc((100svh - var(--peek) - 200px) / 833));   /* fits the width, and short screens leave room for the arrow */ display: flex; flex-direction: column; gap: calc(30 * var(--u)); }
   .lede-lines img { width: calc(var(--w) * var(--u)); height: auto; display: block; }
   .lede-lines .lede-gap { margin-top: calc(40 * var(--u)); }   /* the wider gap before the last line, as written */
   .lede-hint img { height: 38px; }
@@ -504,3 +504,17 @@ body:not(.lede-off) .topbar { background: transparent; }
 /* the card itself takes every click: its moving halves never do (a tilted 3D half could lose
    the click in Chrome's hit-testing) */
 .flap > *, .flap-leaf * { pointer-events: none; }
+
+/* ---- Client plate: frosted glass tinted toward the page grey, continuous corners (clip path
+   from script). Shows on hover (desktop) or when a card lights up (phones), with a highlight
+   line where the work has one. Desktop: top-left. Phones: bottom-right. */
+.card-client { left: 12px; top: 12px; max-width: min(62%, 300px); padding: 10px 12px 11px; border-radius: 14px;
+  background: rgba(232, 232, 232, .5); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4);
+  color: #a86b00; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; line-height: 1.35;
+  display: flex; flex-direction: column; gap: 5px; }
+.panel--interfaces .card-client { color: #a86b00; }
+.cc-name { color: #a86b00; font-weight: 600; }
+.cc-hl { color: #1b1b1b; font-weight: 500; }
+@media (max-width: 719px) {
+  .card-client { left: auto; top: auto; right: 12px; bottom: 12px; align-items: flex-end; text-align: right; transform: translateY(4px); }
+}
