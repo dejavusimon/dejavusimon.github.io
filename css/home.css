@@ -539,18 +539,18 @@ body.is-home:not(.lede-off) .flap, body.is-home:not(.lede-off) .hero-toggle { po
 .card-client .cc-hl { margin-top: 1px; }
 .panel--interfaces .cc-title { color: #fff; }
 
-/* ---- Section card (phones): icon on the upper flap, word on the lower one. The two rows meet at the
-   hinge; as the bar collapses (--c → 1) the lower row closes and the icon settles in the middle. */
+/* ---- Section card (phones, title card open): the icon rises to the middle of the upper half and
+   the word drops to the middle of the lower half. --st (0 → 1) follows the title card opening and
+   falls back to 0 as the bar collapses, so closed and shrunken states keep the single row; --lw is
+   the word's width in em, --fh the card's height (both from script). */
 @media (max-width: 719px) {
-  .flap-content { display: grid; place-items: initial;
-    grid-template-rows: calc(50% + 50% * var(--c, 0)) calc(50% - 50% * var(--c, 0)); }
-  .flap-word { display: contents; }
-  .flap-word svg { place-self: center; width: calc(1.05em + 4px * var(--c, 0)); height: calc(1.05em + 4px * var(--c, 0)); }
-  .flap-label { place-self: center; line-height: 1.1; }
+  .flap-word svg { translate: calc((.15em + var(--lw, 4em) / 2) * var(--st, 0)) calc(var(--fh, 0px) * -.25 * var(--st, 0));
+                   scale: calc(1 + .3 * var(--st, 0)); }
+  .flap-label { translate: calc(-.55em * var(--st, 0)) calc(var(--fh, 0px) * .25 * var(--st, 0)); }
 }
 
 /* ---- Phones: shorter bio, and the plate arrives a second after the colour render is in */
 @media (max-width: 719px) {
-  .hero-intro { font-size: calc(var(--size-small) * .7); }
+  .hero-intro { font-size: calc(var(--size-small) * .85); }
   .work-card.is-lit .card-client, .work-card.is-open .card-client { transition-delay: 1.6s; }
 }

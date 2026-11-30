@@ -103,7 +103,12 @@
       introH = intro.offsetHeight; intro.style.cssText = st;
     }
     if (ph) {
-      const before = Math.max(cardHeight() * 0.7, pad * 2 + cap + 16 + introH);   // the old phone card
+      // the closed card keeps the height it had with the full-size bio (the open one fits the smaller text)
+      const fs0 = intro.style.fontSize, disp = intro.style.display, vis = intro.style.visibility;
+      intro.style.fontSize = "var(--size-small)"; intro.style.display = "block"; intro.style.visibility = "hidden";
+      const introFull = intro.offsetHeight;
+      intro.style.fontSize = fs0; intro.style.display = disp; intro.style.visibility = vis;
+      const before = Math.max(cardHeight() * 0.7, pad * 2 + cap + 16 + introFull);   // the old phone card
       m.hBase = Math.round(Math.max(before * 0.5, pad * 2 + cap + 12 + 28));
       m.hOpen = Math.round(introTop + introH + 12 + 20 + pad + 4);    // equal gaps name–intro–icons
     } else {
@@ -118,7 +123,8 @@
       let perEm = 0;
       for (const mo of MODES) {
         probe.innerHTML = `<span style="width:.8em;flex:none"></span><span>${mo.word}</span>`;
-        bar.appendChild(probe); perEm = Math.max(perEm, probe.scrollWidth / 100); probe.remove();
+        bar.appendChild(probe); perEm = Math.max(perEm, probe.scrollWidth / 100);
+        bar.style.setProperty("--lw-" + mo.key, (probe.lastChild.getBoundingClientRect().width / 100).toFixed(3) + "em"); probe.remove();
       }
       m.fsMax = Math.max(16, Math.min(56, (m.flapW - 2 * Math.max(10, pad * .6)) / perEm));
       bar.style.setProperty("--flap-fs-max", m.fsMax.toFixed(2) + "px");
@@ -154,6 +160,7 @@
     }
     m.h0 = lerp(m.hBase, m.hOpen, ease(openE));
     root.style.setProperty("--hero-h0", m.h0 + "px");
+    apply(lastC);
   }
   function setOpen(v, stay = false) {                                 // stay: don't move the scroll
     userOpened = true;
@@ -212,6 +219,9 @@
     topbar.style.setProperty("--bar-h", lerp(m.h0, m.hMin, c) + "px");   // its sticky parent cancels this height in the flow
     bar.style.setProperty("--c", c.toFixed(3));                    // first: the sizes read below depend on it
     // toggle-card text: 17% of the card's height, between 16px and the size that still fits
+    // phones: the section card splits icon / word across its halves only while the title card is open
+    bar.style.setProperty("--st", (m.ph ? ease(openE) * (1 - c) : 0).toFixed(4));
+    bar.style.setProperty("--fh", lerp(m.h0, m.hMin, c).toFixed(2) + "px");
     bar.style.setProperty("--flap-fs", Math.max(16, Math.min(.17 * lerp(m.h0, m.hMin, c), m.fsMax || 56, 56)).toFixed(2) + "px");
     const fw = lerp(m.flapW, m.flapW / 2, ease(c));
     const E = ease(workE);
@@ -604,7 +614,7 @@
     { key: "frames", panel: "frames", word: "Frames", icon: ICON.frame },
   ];
   const flap = document.querySelector(".flap");
-  const face = mo => `<span class="flap-content"><span class="flap-word">${mo.icon}<span class="flap-label">${mo.word}</span></span></span>`;
+  const face = mo => `<span class="flap-content"><span class="flap-word" style="--lw:var(--lw-${mo.key})">${mo.icon}<span class="flap-label">${mo.word}</span></span></span>`;
   let mode = 0, flipping = false, targetPanel = "objects";
   function renderFlap(cur, next = cur) {
     // each half wears its own side's colours (fm-physical / fm-digital / fm-frames), so the
