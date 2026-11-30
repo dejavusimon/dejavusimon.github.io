@@ -538,3 +538,19 @@ body.is-home:not(.lede-off) .flap, body.is-home:not(.lede-off) .hero-toggle { po
 .card-client .cc-name { font-size: 10.5px; letter-spacing: .07em; text-transform: uppercase; }
 .card-client .cc-hl { margin-top: 1px; }
 .panel--interfaces .cc-title { color: #fff; }
+
+/* ---- Section card (phones): icon on the upper flap, word on the lower one. The two rows meet at the
+   hinge; as the bar collapses (--c → 1) the lower row closes and the icon settles in the middle. */
+@media (max-width: 719px) {
+  .flap-content { display: grid; place-items: initial;
+    grid-template-rows: calc(50% + 50% * var(--c, 0)) calc(50% - 50% * var(--c, 0)); }
+  .flap-word { display: contents; }
+  .flap-word svg { place-self: center; width: calc(1.05em + 4px * var(--c, 0)); height: calc(1.05em + 4px * var(--c, 0)); }
+  .flap-label { place-self: center; line-height: 1.1; }
+}
+
+/* ---- Phones: shorter bio, and the plate arrives a second after the colour render is in */
+@media (max-width: 719px) {
+  .hero-intro { font-size: calc(var(--size-small) * .7); }
+  .work-card.is-lit .card-client, .work-card.is-open .card-client { transition-delay: 1.6s; }
+}
