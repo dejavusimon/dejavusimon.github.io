@@ -26,7 +26,7 @@
   const mark = block.querySelector(".name-mark");
   const stageName = document.querySelector(".name-stage .t-display");
 
-  const bar = document.querySelector(".topbar-inner");
+  const bar = document.querySelector(".topbar-inner"), topbar = document.querySelector(".topbar");
   const intro = document.querySelector(".hero-intro");
   let m = {};   // measurements
   function flapWidth() {
@@ -195,6 +195,7 @@
   function apply(c) {
     lastC = c;
     bar.style.setProperty("--hero-h", lerp(m.h0, m.hMin, c) + "px");
+    topbar.style.setProperty("--bar-h", lerp(m.h0, m.hMin, c) + "px");   // its sticky parent cancels this height in the flow
     bar.style.setProperty("--c", c.toFixed(3));                    // first: the sizes read below depend on it
     // toggle-card text: 17% of the card's height, between 16px and the size that still fits
     bar.style.setProperty("--flap-fs", Math.max(16, Math.min(.17 * lerp(m.h0, m.hMin, c), m.fsMax || 56, 56)).toFixed(2) + "px");
@@ -276,12 +277,24 @@
     stopTease();
     collapse();
   }
+  // A finger still on the glass means the visitor is mid-gesture: never snap under it.
+  let touching = false, lastY = scrollY, dir = 1;
+  addEventListener("touchstart", () => { touching = true; }, { passive: true });
+  addEventListener("touchend", () => { touching = false; collapse(); }, { passive: true });
+  addEventListener("touchcancel", () => { touching = false; collapse(); }, { passive: true });
   function placeLede() {
-    const L = ledeH(), y = Math.max(0, L - scrollY);
-    root.style.setProperty("--lede-y", y + "px");
+    const L = ledeH();
+    if (scrollY !== lastY) { dir = scrollY > lastY ? 1 : -1; lastY = scrollY; }
     root.style.setProperty("--lede-o", L ? clamp(1 - scrollY / (L * 0.7)).toFixed(3) : "1");
     clearTimeout(ledeTimer);
-    if (L && scrollY >= L - 1) ledeTimer = setTimeout(() => { if (scrollY >= ledeH() - 1) lockLede(); }, 120);
+    if (!L) return;
+    ledeTimer = setTimeout(() => {
+      if (touching) return;
+      const L2 = ledeH();
+      if (scrollY >= L2 - 1) lockLede();
+      // stopped part-way through the opening screen: finish the move the way it was going
+      else if (scrollY > 2) scrollTo({ top: dir > 0 ? L2 : 0, behavior: reduce ? "auto" : "smooth" });
+    }, 120);
   }
   lede?.querySelector(".lede-hint").addEventListener("click", () => scrollTo({ top: ledeH(), behavior: reduce ? "auto" : "smooth" }));
   let snapTimer;
@@ -292,6 +305,7 @@
     apply(clamp((scrollY - L) / d));
     clearTimeout(snapTimer);
     snapTimer = setTimeout(() => {
+      if (touching) return;
       const s = (scrollY - L) / d;
       if (s > 0.002 && s < 0.998)
         scrollTo({ top: L + (s >= 0.5 ? d : 0), behavior: reduce ? "auto" : "smooth" });
@@ -568,12 +582,15 @@
   const face = mo => `<span class="flap-content"><span class="flap-word">${mo.icon}<span class="flap-label">${mo.word}</span></span></span>`;
   let mode = 0, flipping = false, targetPanel = "objects";
   function renderFlap(cur, next = cur) {
+    // each half wears its own side's colours (fm-physical / fm-digital / fm-frames), so the
+    // falling leaf keeps the old side's look while the new one shows behind it
+    const k = i => "fm-" + MODES[i].key;
     flap.innerHTML = `
-      <span class="flap-half flap-top">${face(MODES[next])}</span>
-      <span class="flap-half flap-bottom">${face(MODES[cur])}</span>
+      <span class="flap-half flap-top ${k(next)}">${face(MODES[next])}</span>
+      <span class="flap-half flap-bottom ${k(cur)}">${face(MODES[cur])}</span>
       <span class="flap-leaf">
-        <span class="flap-half flap-top leaf-front">${face(MODES[cur])}</span>
-        <span class="flap-half flap-bottom leaf-back">${face(MODES[next])}</span>
+        <span class="flap-half flap-top leaf-front ${k(cur)}">${face(MODES[cur])}</span>
+        <span class="flap-half flap-bottom leaf-back ${k(next)}">${face(MODES[next])}</span>
       </span>`;
   }
   renderFlap(0);

@@ -173,8 +173,11 @@ body.is-home .work-cover { opacity: 1; }
 .topbar { position: fixed; z-index: var(--z-nav); }
 body.is-home.is-frames .topbar { background: transparent; backdrop-filter: blur(22px) saturate(1.1); -webkit-backdrop-filter: blur(22px) saturate(1.1); }
 body.is-home.is-frames .card--hero { background: rgba(255,255,255,.1); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
-.is-frames .flap { color: #fff; }
-.is-frames .flap-half {
+/* each side of the section card carries its own colours, matching the cards on that side */
+.flap-half.fm-physical { background: #1b1b1b; color: #f6f6f6; }
+.flap-half.fm-digital  { background: #eeeeee; color: #1b1b1b; box-shadow: inset 0 0 0 1px rgba(0,0,0,.1); }   /* hairline so it holds its shape on the light page */
+.flap-half.fm-frames {
+  color: #fff;
   background:
     radial-gradient(60% 70% at 18% 28%, #df6c26 0%, transparent 70%),
     radial-gradient(55% 65% at 85% 22%, #029aab 0%, transparent 70%),
@@ -183,9 +186,9 @@ body.is-home.is-frames .card--hero { background: rgba(255,255,255,.1); backdrop-
     #5d3331;
   background-size: 100% 200%;
 }
-.is-frames .flap-top, .is-frames .flap-leaf .leaf-front { background-position: 0 0; }
-.is-frames .flap-bottom, .is-frames .flap-leaf .leaf-back { background-position: 0 100%; }
-.is-frames .flap-top::after { background: rgba(0,0,0,.25); }
+.flap-top.fm-frames    { background-position: 0 0; }
+.flap-bottom.fm-frames { background-position: 0 100%; }
+.flap-top.fm-frames::after, .flap-top.fm-digital::after { background: rgba(0,0,0,.25); }
 @media (prefers-reduced-motion: reduce) { .pool i { animation: none; } }
 /* The title card's fill sits on its own layer, so it can pop up behind the name while the
    name itself stays visible as it docks. */
@@ -426,12 +429,13 @@ html[data-variant="v3"] .flap-back .flap-label { transition: none; }   /* fold i
 html[data-variant="v3"] .flap-back { place-items: center; padding-left: 0; }
 
 /* ---- Opening screen (replaces the zipper): logo + handwritten note, cards peek from below ----
-   The lede takes the first screen minus --peek; the board starts after it and the fixed top bar
-   is pushed down by --lede-y (set by script: lede height − scroll, never below 0), so the title
-   and section cards ride up with the page and then stay put. */
+   The lede takes the first screen minus --peek. The top bar follows it in the page and is
+   position: sticky, so the browser itself carries it up with the scroll and holds it at the top
+   (no script per scroll frame, so no lag or jitter on phones). A negative bottom margin equal to
+   its own height keeps it from taking space, as it did when it was fixed. */
 :root { --peek: 168px; }
 @media (max-width: 719px) { :root { --peek: 132px; } }
-.lede { position: absolute; top: 0; left: 0; right: 0; height: calc(100svh - var(--peek)); z-index: 1;
+.lede { position: relative; height: calc(100svh - var(--peek)); z-index: 1;
         display: grid; place-items: center; padding: 0 var(--page-gutter); box-sizing: border-box; }
 .lede-block { display: flex; flex-direction: column; align-items: flex-start; gap: 26px; opacity: var(--lede-o, 1); }
 .lede-logo { width: 62px; height: auto; display: block; }
@@ -452,11 +456,10 @@ html[data-variant="v3"] .flap-back { place-items: center; padding-left: 0; }
   .lede-lines img { width: calc(var(--w) * var(--u)); height: auto; display: block; }
   .lede-hint img { height: 38px; }
 }
-.board { margin-top: calc(100svh - var(--peek)); }
-.topbar { top: var(--lede-y, 0px); }
+.topbar { position: sticky; top: 0; left: auto; right: auto;
+          margin-bottom: calc(-1 * (var(--board-pad) + var(--bar-h, 294px) + var(--card-gap))); }
 /* on a project page the opening screen steps aside (script moves the scroll by the same amount) */
 body.lede-off .lede { display: none; }
-body.lede-off .board { margin-top: 0; }
 /* dark modes (Digital, Frames): the ink turns white */
 .lede img { transition: filter var(--dur-slow) var(--ease-in-out); }
 body.is-digital .lede img, body.is-frames .lede img { filter: invert(1); }
