@@ -549,8 +549,8 @@ body.is-home:not(.lede-off) .flap, body.is-home:not(.lede-off) .hero-toggle { po
   .flap-label { translate: calc(-.55em * var(--st, 0)) calc(var(--fh, 0px) * .25 * var(--st, 0)); }
 }
 
-/* ---- Phones: shorter bio, and the plate arrives a second after the colour render is in */
+/* ---- Phones: shorter bio, and the plate arrives half a second after the colour render is in */
 @media (max-width: 719px) {
   .hero-intro { font-size: calc(var(--size-small) * .85); }
-  .work-card.is-lit .card-client, .work-card.is-open .card-client { transition-delay: 1.6s; }
+  .work-card.is-lit .card-client, .work-card.is-open .card-client { transition-delay: 1.1s; }
 }
