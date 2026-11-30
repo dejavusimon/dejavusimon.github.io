@@ -475,12 +475,12 @@ body.is-home.is-frames .topbar::before { backdrop-filter: blur(22px) saturate(1.
 /* (drawn on the bar, not the card: the card's squircle clip-path would cut it off) */
 .topbar-inner { position: relative; }
 .topbar-inner::before { content: ""; position: absolute; z-index: -1; pointer-events: none;
-  right: calc(var(--flap-w, 33%) * -0.06); width: calc(var(--flap-w, 33%) * 1.12); top: -60%; height: 120%;
+  right: calc(var(--flap-w, 33%) * -0.1); width: calc(var(--flap-w, 33%) * 1.2); top: -150%; height: 200%;   /* tall enough to reach up toward the note */
   border-radius: 45%; filter: blur(64px); opacity: 0; transition: opacity var(--dur-slow) var(--ease-in-out);
   background:
     radial-gradient(50% 55% at 28% 48%, #df6c26 0%, transparent 72%),
     radial-gradient(45% 55% at 76% 46%, #029aab 0%, transparent 72%); }
-body.is-home.is-frames .topbar-inner::before { opacity: .6; }
+body.is-home.is-frames .topbar-inner::before { opacity: .9; }   /* ~50% stronger */
 body.is-work .topbar-inner::before { opacity: 0; }
 
 /* ---- Section card as a real split-flap: the top half folds out of the page ----
@@ -518,3 +518,9 @@ body:not(.lede-off) .topbar { background: transparent; }
 @media (max-width: 719px) {
   .card-client { left: auto; top: auto; right: 12px; bottom: 12px; align-items: flex-end; text-align: right; transform: translateY(4px); }
 }
+.cc-hl { text-transform: none; letter-spacing: .01em; font-size: 12px; line-height: 1.35; }   /* titles in capitals, the line under them as written */
+.cc-name .as-is { text-transform: none; }                       /* brand names that keep their own capitals (DesignTO) */
+/* empty cards past the last row of work are taken out of the grid for that side */
+.work-card .work-card-inner { transition: opacity .3s ease; }
+.work-card.is-gone { pointer-events: none; }
+.work-card.is-gone .work-card-inner { opacity: 0; }

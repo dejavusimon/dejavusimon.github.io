@@ -290,6 +290,7 @@
     scrollTo({ top: Math.max(0, scrollY - L), behavior: "instant" });
     stopTease();
     collapse();
+    if (!workOpen) route.go("/" + MODES[mode].key, false);         // the grid has its own address
   }
   // A finger still on the glass means the visitor is mid-gesture: never snap under it.
   let touching = false, lastY = scrollY, dir = 1;
@@ -427,6 +428,12 @@
     const occ = [];
     const free = (r, c, n) => { for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (c + j >= cols || (occ[r + i] && occ[r + i][c + j])) return false; return true; };
     const take = (r, c, n) => { for (let i = 0; i < n; i++) { occ[r + i] ||= []; for (let j = 0; j < n; j++) occ[r + i][c + j] = true; } };
+    // a side's grid ends with its last row of work: empty cards past it are taken out
+    const hasSide = el => { const f = el.querySelector(".face--front");
+      return targetPanel === "frames" ? !!f.querySelector(".panel--frames:not(.is-empty) .frame-photo") : !!f.querySelector(`.panel--${targetPanel} .work-cover`); };
+    let lastWork = -1; cards.forEach((el, i) => { if (hasSide(el)) lastWork = i; });
+    const keep = Math.ceil((lastWork + 1) / cols) * cols;
+    const gone = i => i >= keep;
     const next = [];
     if (active >= 0) {
       const at = anchor || pos[active] || { r: Math.floor(active / cols), c: active % cols };
@@ -434,20 +441,23 @@
       take(r, c, 2); next[active] = { r, c, n: 2 };
     }
     cards.forEach((_, i) => {
-      if (i === active) return;
+      if (i === active || gone(i)) return;
       for (let r = 0; ; r++) {
         let c = 0; while (c < cols && !free(r, c, 1)) c++;
         if (c < cols) { take(r, c, 1); next[i] = { r, c, n: 1 }; break; }
       }
     });
+    cards.forEach((_, i) => { if (gone(i)) next[i] = { r: Math.floor(i / cols), c: i % cols, n: 1, gone: true }; });   // where it would sit
     pos = next;
     grid.classList.toggle("no-anim", !animate);
     let rows = 0; slots = [];
     cards.forEach((el, i) => {
+      el.classList.toggle("is-gone", gone(i));
+      el.toggleAttribute("inert", gone(i));
       const { r, c, n } = pos[i];
-      rows = Math.max(rows, r + n);
+      if (!gone(i)) rows = Math.max(rows, r + n);
       const x = c * (cw + gap), y = r * (ch + gap), w = n * cw + (n - 1) * gap, h = n * ch + (n - 1) * gap;
-      slots.push({ i, x, y, w, h });
+      if (!gone(i)) slots.push({ i, x, y, w, h });
       el.style.transform = `translate(${x}px, ${y}px)`;
       el.style.width = w + "px"; el.style.height = h + "px";
       el.classList.toggle("is-open", i === active);
@@ -530,6 +540,7 @@
       const H = innerHeight, band = H * 0.3, rest = document.documentElement.scrollHeight - (scrollY + H);
       const mid = H * (scrollY < band ? lerp(0.34, 0.5, scrollY / band) : rest < band ? lerp(0.7, 0.5, rest / band) : 0.5);
       for (const el of cards) {
+        if (el.classList.contains("is-gone")) continue;
         const f = el.querySelector(".face--front"); if (!f.querySelector(`.panel--${f.dataset.show} .work-cover`)) continue;
         const r = el.getBoundingClientRect(), d = Math.abs(r.top + r.height / 2 - mid);
         if (d < bestD) { bestD = d; best = el; }
@@ -646,7 +657,8 @@
     if (next === 2) active = -1;                                     // collapse any open card entering Frames
     layoutGrid(true);
     const label = `Showing ${MODES[next].word.toLowerCase()}. Flip to show ${MODES[(next + 1) % 3].word.toLowerCase()}`;
-    const done = () => { mode = next; renderFlap(mode); flipping = false; flap.setAttribute("aria-label", label); };
+    const done = () => { mode = next; renderFlap(mode); flipping = false; flap.setAttribute("aria-label", label);
+                         if (ledeDone && !workOpen) route.go("/" + MODES[mode].key, !route.quiet); route.quiet = false; };
     if (reduce) return done();
     // 3D: --fa is the top half's angle (0 flat, 90 standing out of the page, 180 folded down);
     // its shading and shadows in the CSS follow it. The card drops its corner clip while it moves.
@@ -819,6 +831,7 @@
   function openWork(card) {
     if (workOpen || workBusy) return;
     workBusy = true; workOpen = true; workCard = card; savedY = Math.max(0, scrollY - ledeH());
+    route.go(`/${MODES[mode].key}/${slugOf(card)}`, !route.quiet); route.quiet = false;
     if (open) setOpen(false);
     clearTimeout(closeTimer); pending = null;
     const inner = card.querySelector(".work-card-inner");
@@ -861,6 +874,7 @@
   function goBack() {
     if (!workOpen || workBusy) return;
     workBusy = true;
+    route.go("/" + MODES[mode].key, !route.quiet); route.quiet = false;
     const card = workCard, sr = sheet.getBoundingClientRect();
     const r1 = { left: sr.left, top: sr.top, width: sr.width, height: Math.min(sr.height, innerHeight - sr.top + 40) };
     // back to the grid, where it was
@@ -943,6 +957,38 @@
 
   // ---------- start ----------
   const start = () => { measure(); active = -1; pos = []; layoutGrid(false); };
+
+  // ---------- 7. Addresses ----------
+  // Every place has its own path, as on any site: / (the note), /physical, /digital, /frames,
+  // and /<side>/<work> for a project page. Back and forward move between them, and a shared
+  // link opens straight on its place (GitHub Pages serves the same gate page for any path).
+  function slugOf(card) {
+    return card.querySelector(`.face--front .panel--${targetPanel} .cover-sketch`)?.dataset.slug || "work";
+  }
+  const route = {
+    quiet: false,                                                   // the next change comes from the address itself
+    go(p, push) { if (location.pathname === p) return; try { history[push ? "pushState" : "replaceState"](null, "", p); } catch (e) {} },
+  };
+  function setModeNow(m) {                                         // straight to a side, no flip (opening a link)
+    mode = m; targetPanel = MODES[m].panel;
+    cards.forEach(el => { el.querySelector(".face--front").dataset.show = targetPanel; });
+    setPageMode(m); renderFlap(m); resetMaps(); active = -1; layoutGrid(false); queueLit();
+  }
+  function follow(path, initial) {
+    const [side, slug] = path.split("/").filter(Boolean);
+    const m = MODES.findIndex(x => x.key === side);
+    if (m < 0) { if (workOpen) { route.quiet = true; goBack(); } return; }
+    if (initial && m !== mode) setModeNow(m);
+    if (!ledeDone) { lockLede(); openTo(1); }                     // a link skips the note and lands on the grid
+    const card = slug && cards.find(el => el.querySelector(`.face--front .panel--${MODES[m].panel} .cover-sketch[data-slug="${slug}"]`));
+    if (workOpen && (!card || card !== workCard || m !== mode)) { route.quiet = true; goBack(); }
+    if (m !== mode) {
+      if (!initial && !workOpen && (mode + 1) % MODES.length === m && !flipping) { route.quiet = true; flip(); }
+      else setModeNow(m);
+    }
+    if (card && !workOpen) setTimeout(() => { route.quiet = true; openWork(card); }, initial ? 120 : 700);
+  }
+  addEventListener("popstate", () => follow(location.pathname, false));
   addEventListener("resize", () => { measure(); layoutGrid(false); });
   let lastW = 0;
   // re-measure on the next frame, not inside the observer (changing layout there loops)
@@ -952,6 +998,7 @@
   })).observe(grid);
   (document.fonts ? document.fonts.ready : Promise.resolve()).then(start);
   start();
+  if (location.pathname !== "/") requestAnimationFrame(() => follow(location.pathname, true));
 
   if (document.querySelector(".intro")) document.addEventListener("intro:done", dock, { once: true });
   else { body.classList.add("is-home", "is-docked"); document.querySelector(".name-stage")?.remove(); }
