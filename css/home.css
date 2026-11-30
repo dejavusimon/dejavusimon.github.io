@@ -435,7 +435,7 @@ html[data-variant="v3"] .flap-back { place-items: center; padding-left: 0; }
    its own height keeps it from taking space, as it did when it was fixed. */
 :root { --peek: 168px; }
 @media (max-width: 719px) { :root { --peek: 132px; } }
-.lede { position: relative; height: calc(100svh - var(--peek)); z-index: 1;
+.lede { position: relative; height: calc(100svh - var(--peek)); z-index: calc(var(--z-nav) + 1);   /* above the bar's glow, so the note stays crisp */
         display: grid; place-items: center; padding: 0 var(--page-gutter); box-sizing: border-box; }
 .lede-block { display: flex; flex-direction: column; align-items: flex-start; gap: 26px; opacity: var(--lede-o, 1); }
 .lede-logo { width: 62px; height: auto; display: block; }
@@ -454,6 +454,7 @@ html[data-variant="v3"] .flap-back { place-items: center; padding-left: 0; }
   /* phones: one image per line, the last line broken after "familiar,"; --u scales source pixels */
   .lede-lines { --u: calc(min(100vw - 2 * var(--page-gutter), 340px) / 996); display: flex; flex-direction: column; gap: calc(30 * var(--u)); }
   .lede-lines img { width: calc(var(--w) * var(--u)); height: auto; display: block; }
+  .lede-lines .lede-gap { margin-top: calc(40 * var(--u)); }   /* the wider gap before the last line, as written */
   .lede-hint img { height: 38px; }
 }
 .topbar { position: sticky; top: 0; left: auto; right: auto;
@@ -463,3 +464,21 @@ body.lede-off .lede { display: none; }
 /* dark modes (Digital, Frames): the ink turns white */
 .lede img { transition: filter var(--dur-slow) var(--ease-in-out); }
 body.is-digital .lede img, body.is-frames .lede img { filter: invert(1); }
+
+/* Frames: no hard line where the bar's blur begins. The blur moves to a layer that reaches a
+   little above the bar and fades in, and the section card throws a soft glow of its colours up
+   into the space behind the note. */
+body.is-home.is-frames .topbar { backdrop-filter: none; -webkit-backdrop-filter: none; }
+.topbar::before { content: ""; position: absolute; left: 0; right: 0; top: -72px; bottom: 0; z-index: -1; pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 72px); mask-image: linear-gradient(to bottom, transparent 0, #000 72px); }
+body.is-home.is-frames .topbar::before { backdrop-filter: blur(22px) saturate(1.1); -webkit-backdrop-filter: blur(22px) saturate(1.1); }
+/* (drawn on the bar, not the card: the card's squircle clip-path would cut it off) */
+.topbar-inner { position: relative; }
+.topbar-inner::before { content: ""; position: absolute; z-index: -1; pointer-events: none;
+  right: calc(var(--flap-w, 33%) * -0.06); width: calc(var(--flap-w, 33%) * 1.12); top: -60%; height: 120%;
+  border-radius: 45%; filter: blur(64px); opacity: 0; transition: opacity var(--dur-slow) var(--ease-in-out);
+  background:
+    radial-gradient(50% 55% at 28% 48%, #df6c26 0%, transparent 72%),
+    radial-gradient(45% 55% at 76% 46%, #029aab 0%, transparent 72%); }
+body.is-home.is-frames .topbar-inner::before { opacity: .6; }
+body.is-work .topbar-inner::before { opacity: 0; }
