@@ -618,7 +618,8 @@
   }
   function flip() {
     if (flipping) return;
-    const fa0 = parseFloat(getComputedStyle(flap).getPropertyValue("--fa")) || 0;   // may already be lifted (hover, hint)
+    const fa0 = parseFloat(getComputedStyle(flap).getPropertyValue("--fa")) || 0;   // may already be lifted (hint)
+    lifted = false;
     flipping = true;
     const next = (mode + 1) % MODES.length;
     renderFlap(mode, next);
@@ -668,10 +669,9 @@
   // exactly as if the card were tapped (backdrop, title card, ink, cards below). It stops once
   // the grid is reached or the card is used, and the page stays on whatever side is showing.
   let teaseTimer = 0;
-  // Hint at the grid: after a few seconds of stillness the top half lifts into the air, with the
-  // next side waiting underneath, holds for about 3 s and drops back. With a mouse it lifts while
-  // hovered. Either way the card reads as something to flip.
-  let hintAnim = null, hovering = false, lastAct = performance.now();
+  // Hint at the grid: the top half lifts into the air (the next side waiting underneath), holds
+  // for 3 s, settles flush for 3 s, and repeats, so the card reads as something to flip.
+  let hintAnim = null, hintTimer = 0;
   const faNow = () => parseFloat(getComputedStyle(flap).getPropertyValue("--fa")) || 0;
   function lift(to, dur) {
     hintAnim?.cancel();
@@ -685,21 +685,16 @@
     const from = faNow(); hintAnim?.cancel();
     hintAnim = flap.animate([{ "--fa": from }, { "--fa": 0 }, { "--fa": 7 }, { "--fa": 0 }, { "--fa": 2 }, { "--fa": 0 }],
                             { duration: 640, easing: "ease-in" });
-    hintAnim.finished.then(() => { if (!flipping && !hovering) { flap.classList.remove("is-3d"); renderFlap(mode); } }).catch(() => {});
+    hintAnim.finished.then(() => { if (!flipping) { flap.classList.remove("is-3d"); renderFlap(mode); } }).catch(() => {});
   }
   function stopHint() { hintAnim?.cancel(); hintAnim = null; }
-  addEventListener("scroll", () => { lastAct = performance.now(); }, { passive: true });
-  setInterval(() => {
-    if (!ledeDone || workOpen || flipping || hovering || hintAnim?.playState === "running" || document.hidden) return;
-    if (performance.now() - lastAct < 2500) return;                  // wait for a still moment
-    lastAct = performance.now() + 6000;                              // and leave a gap before the next one
-    lift(34, 520).finished.then(() => new Promise(r => setTimeout(r, 3000)))
-      .then(() => { if (!flipping && !hovering && hintAnim) drop(); }).catch(() => {});
-  }, 500);
-  if (matchMedia("(hover: hover)").matches) {
-    flap.addEventListener("pointerenter", () => { hovering = true; if (!flipping && !workOpen) lift(16, 260); });
-    flap.addEventListener("pointerleave", () => { hovering = false; if (!flipping && !workOpen) drop(); });
+  let lifted = false;
+  function hintTick() {
+    const ok = ledeDone && !workOpen && !flipping && !document.hidden;
+    if (lifted || !ok) { if (lifted && !flipping) drop(); lifted = false; }
+    else { lift(34, 520); lifted = true; }
   }
+  hintTimer = setInterval(hintTick, 3000);
   function teaseStep() {
     if (ledeDone || workOpen || flipping || document.hidden) return;
     flip();
