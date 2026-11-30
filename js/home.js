@@ -142,14 +142,28 @@
     }
   }
   let openAnim = 0;
-  function setOpen(v) {
+  // the title card's open amount set directly (0 closed, 1 open): used while arriving at the grid
+  function openTo(e) {
+    if (e === openE) return;
+    openAnim++; openE = e;
+    const v = e > 0.5;
+    if (v !== open) {
+      open = v; hero.classList.toggle("is-open", open);
+      toggle.setAttribute("aria-expanded", open); toggle.setAttribute("aria-label", open ? "Close" : "About Simon");
+      placeToggle();
+    }
+    m.h0 = lerp(m.hBase, m.hOpen, ease(openE));
+    root.style.setProperty("--hero-h0", m.h0 + "px");
+  }
+  function setOpen(v, stay = false) {                                 // stay: don't move the scroll
+    userOpened = true;
     if (v === open) return;
     open = v;
     hero.classList.toggle("is-open", open);
     toggle.setAttribute("aria-expanded", open);
     toggle.setAttribute("aria-label", open ? "Close" : "About Simon");
     placeToggle();
-    if (Math.abs(scrollY - ledeH()) > 1) scrollTo({ top: ledeH(), behavior: reduce ? "auto" : "smooth" });
+    if (!stay && Math.abs(scrollY - ledeH()) > 1) scrollTo({ top: ledeH(), behavior: reduce ? "auto" : "smooth" });
     const from = openE, to = open ? 1 : 0, t0 = performance.now(), dur = reduce ? 1 : 600, id = ++openAnim;
     const step = now => {
       if (id !== openAnim) return;
@@ -268,7 +282,7 @@
   // Once the grid has been reached, the opening screen is taken out for good: the page moves up
   // by its height and the scroll by the same amount, so nothing shifts and there is no way back up.
   // Locked when scrolling comes to rest past it, so a phone's momentum scroll isn't cut short.
-  let ledeDone = false, ledeTimer;
+  let ledeDone = false, ledeTimer, userOpened = false;
   function lockLede() {
     if (ledeDone || !lede) return;
     const L = ledeH(); ledeDone = true;
@@ -286,6 +300,9 @@
     const L = ledeH();
     if (scrollY !== lastY) { dir = scrollY > lastY ? 1 : -1; lastY = scrollY; }
     root.style.setProperty("--lede-o", L ? clamp(1 - scrollY / (L * 0.7)).toFixed(3) : "1");
+    // arriving at the grid: the title card opens to the bio in step with the scroll through the
+    // last part of the opening screen, so the page keeps moving one way (reverses if scrolled back)
+    if (L && !userOpened && m.hOpen) openTo(clamp((scrollY - L * 0.35) / (L * 0.65)));
     clearTimeout(ledeTimer);
     if (!L) return;
     ledeTimer = setTimeout(() => {
@@ -601,6 +618,7 @@
   }
   function flip() {
     if (flipping) return;
+    const fa0 = parseFloat(getComputedStyle(flap).getPropertyValue("--fa")) || 0;   // may already be lifted (hover, hint)
     flipping = true;
     const next = (mode + 1) % MODES.length;
     renderFlap(mode, next);
@@ -629,12 +647,14 @@
     const label = `Showing ${MODES[next].word.toLowerCase()}. Flip to show ${MODES[(next + 1) % 3].word.toLowerCase()}`;
     const done = () => { mode = next; renderFlap(mode); flipping = false; flap.setAttribute("aria-label", label); };
     if (reduce) return done();
-    leaf.animate([{ transform: "rotateX(0deg)" }, { transform: "rotateX(-180deg)" }],
-                 { duration: 520, easing: "cubic-bezier(.55, 0, .85, .35)" })          // falls like a real flap
-        .finished.then(() => leaf.animate(
-          [{ transform: "rotateX(-180deg)" }, { transform: "rotateX(-168deg)" }, { transform: "rotateX(-180deg)" }],
-          { duration: 160, easing: "ease-out" }).finished)                              // small settle bounce
-        .then(() => { leaf.style.transform = "rotateX(-180deg)"; done(); });
+    // 3D: --fa is the top half's angle (0 flat, 90 standing out of the page, 180 folded down);
+    // its shading and shadows in the CSS follow it. The card drops its corner clip while it moves.
+    stopHint();
+    flap.classList.add("is-3d");
+    flap.animate([{ "--fa": fa0 }, { "--fa": 180 }], { duration: 640 * (1 - fa0 / 300), easing: "cubic-bezier(.5, 0, .75, .3)" })
+      .finished.then(() => flap.animate([{ "--fa": 180 }, { "--fa": 166 }, { "--fa": 180 }, { "--fa": 176 }, { "--fa": 180 }],
+                                         { duration: 360, easing: "ease-out" }).finished)
+      .then(() => { flap.classList.remove("is-3d"); done(); });
   }
   // After a flip, every card rests at a whole number of half-turns. Put each one back to 0deg
   // with the showing side on its front face, so the browser drops the 3D layers; leftover
@@ -648,6 +668,38 @@
   // exactly as if the card were tapped (backdrop, title card, ink, cards below). It stops once
   // the grid is reached or the card is used, and the page stays on whatever side is showing.
   let teaseTimer = 0;
+  // Hint at the grid: after a few seconds of stillness the top half lifts into the air, with the
+  // next side waiting underneath, holds for about 3 s and drops back. With a mouse it lifts while
+  // hovered. Either way the card reads as something to flip.
+  let hintAnim = null, hovering = false, lastAct = performance.now();
+  const faNow = () => parseFloat(getComputedStyle(flap).getPropertyValue("--fa")) || 0;
+  function lift(to, dur) {
+    hintAnim?.cancel();
+    const from = faNow();
+    if (!from) renderFlap(mode, (mode + 1) % MODES.length);
+    flap.classList.add("is-3d");
+    hintAnim = flap.animate([{ "--fa": from }, { "--fa": to }], { duration: dur, easing: "cubic-bezier(.3, .7, .4, 1)", fill: "forwards" });
+    return hintAnim;
+  }
+  function drop() {
+    const from = faNow(); hintAnim?.cancel();
+    hintAnim = flap.animate([{ "--fa": from }, { "--fa": 0 }, { "--fa": 7 }, { "--fa": 0 }, { "--fa": 2 }, { "--fa": 0 }],
+                            { duration: 640, easing: "ease-in" });
+    hintAnim.finished.then(() => { if (!flipping && !hovering) { flap.classList.remove("is-3d"); renderFlap(mode); } }).catch(() => {});
+  }
+  function stopHint() { hintAnim?.cancel(); hintAnim = null; }
+  addEventListener("scroll", () => { lastAct = performance.now(); }, { passive: true });
+  setInterval(() => {
+    if (!ledeDone || workOpen || flipping || hovering || hintAnim?.playState === "running" || document.hidden) return;
+    if (performance.now() - lastAct < 2500) return;                  // wait for a still moment
+    lastAct = performance.now() + 6000;                              // and leave a gap before the next one
+    lift(34, 520).finished.then(() => new Promise(r => setTimeout(r, 3000)))
+      .then(() => { if (!flipping && !hovering && hintAnim) drop(); }).catch(() => {});
+  }, 500);
+  if (matchMedia("(hover: hover)").matches) {
+    flap.addEventListener("pointerenter", () => { hovering = true; if (!flipping && !workOpen) lift(16, 260); });
+    flap.addEventListener("pointerleave", () => { hovering = false; if (!flipping && !workOpen) drop(); });
+  }
   function teaseStep() {
     if (ledeDone || workOpen || flipping || document.hidden) return;
     flip();
