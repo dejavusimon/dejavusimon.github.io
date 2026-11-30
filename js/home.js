@@ -176,7 +176,7 @@
     };
     requestAnimationFrame(step);
   }
-  toggle.addEventListener("click", () => { if (workOpen) { if (!BACKFLAP) goBack(); } else setOpen(!open); });
+  toggle.addEventListener("click", () => { if (lede && !body.classList.contains("lede-off")) return; if (workOpen) { if (!BACKFLAP) goBack(); } else setOpen(!open); });
   // desktop: the email icon copies the address and says so; phones keep the mail app link
   const mail = hero.querySelector('.hero-social a[href^="mailto:"]');
   let toastEl, toastTimer;
@@ -576,15 +576,12 @@
       }).then(done, done);
   }
   const touchOnly = matchMedia("(hover: none)");
+  // a click (or tap) anywhere on a photo turns it to its map and back; the pin/camera too
   grid.addEventListener("click", e => {
-    if (touchOnly.matches && framesMode() && !e.target.closest(".frame-pin")) {
-      const panel = e.target.closest(".work-card")?.querySelector(".face--front .panel--frames:not(.is-empty)");
-      if (panel) turnPhoto(panel, !panel.classList.contains("show-map"));
-      return;
-    }
-    const pin = e.target.closest(".frame-pin"); if (!pin) return;
-    e.stopPropagation();
-    const panel = pin.closest(".panel--frames");
+    if (!framesMode()) return;
+    const panel = e.target.closest(".work-card")?.querySelector(".face--front .panel--frames:not(.is-empty)");
+    if (!panel) return;
+    if (e.target.closest(".frame-pin")) e.stopPropagation();
     turnPhoto(panel, !panel.classList.contains("show-map"));
   });
   cards.forEach(el => el.addEventListener("mouseleave", e => {      // leaving the card turns it back
@@ -714,6 +711,7 @@
   function stopTease() { clearInterval(teaseTimer); teaseTimer = 0; }
   if (lede && !reduce) teaseTimer = setInterval(teaseStep, 3000);
   flap.addEventListener("click", () => {
+    if (!ledeDone) return;                                          // on the note the card only shows, it doesn't switch
     stopTease();
     if (workOpen) { if (BACKFLAP) goBack(); } else flip();
   });

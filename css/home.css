@@ -524,3 +524,12 @@ body:not(.lede-off) .topbar { background: transparent; }
 .work-card .work-card-inner { transition: opacity .3s ease; }
 .work-card.is-gone { pointer-events: none; }
 .work-card.is-gone .work-card-inner { opacity: 0; }
+/* on the note the section card and the plus are look-only */
+body.is-home:not(.lede-off) .flap, body.is-home:not(.lede-off) .hero-toggle { pointer-events: none; }
+.is-frames .panel--frames:not(.is-empty) { cursor: pointer; }
+/* Digital side: plates sit in the dark */
+.panel--interfaces .card-client { background: rgba(14, 14, 14, .55); }
+.panel--interfaces .card-client, .panel--interfaces .cc-name { color: #ffb81c; }
+.panel--interfaces .cc-hl { color: #ececec; }
+/* Vitae's preview drawn smaller than the others: 30% up to match */
+.work-cover:has(.cover-sketch[data-slug="vitae"]) img { transform: scale(1.3); }
