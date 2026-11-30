@@ -149,7 +149,7 @@
     toggle.setAttribute("aria-expanded", open);
     toggle.setAttribute("aria-label", open ? "Close" : "About Simon");
     placeToggle();
-    if (scrollY > 0) scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    if (Math.abs(scrollY - ledeH()) > 1) scrollTo({ top: ledeH(), behavior: reduce ? "auto" : "smooth" });
     const from = openE, to = open ? 1 : 0, t0 = performance.now(), dur = reduce ? 1 : 600, id = ++openAnim;
     const step = now => {
       if (id !== openAnim) return;
@@ -260,16 +260,27 @@
     mark.style.opacity = b * (1 - (BACKFLAP ? 0 : E));
     body.classList.toggle("is-collapsed", c > 0.3);
   }
+  // Opening screen: the page scrolls through it first (the top bar rides up from the bottom),
+  // then the bar collapses over the next d pixels, exactly as before. ledeH() is 0 on a project page.
+  const lede = document.querySelector(".lede");
+  const ledeH = () => (lede && !body.classList.contains("lede-off")) ? lede.offsetHeight : 0;
+  function placeLede() {
+    const L = ledeH(), y = Math.max(0, L - scrollY);
+    root.style.setProperty("--lede-y", y + "px");
+    root.style.setProperty("--lede-o", L ? clamp(1 - scrollY / (L * 0.7)).toFixed(3) : "1");
+  }
+  lede?.querySelector(".lede-hint").addEventListener("click", () => scrollTo({ top: ledeH(), behavior: reduce ? "auto" : "smooth" }));
   let snapTimer;
   function collapse() {
+    placeLede();
     if (!m.h0) return;
-    const d = m.h0 - m.hMin;
-    apply(clamp(scrollY / d));
+    const d = m.h0 - m.hMin, L = ledeH();
+    apply(clamp((scrollY - L) / d));
     clearTimeout(snapTimer);
     snapTimer = setTimeout(() => {
-      const s = scrollY / d;
-      if (s > 0.002 && s < 0.998 && !body.classList.contains("intro-active"))
-        scrollTo({ top: s >= 0.5 ? d : 0, behavior: reduce ? "auto" : "smooth" });
+      const s = (scrollY - L) / d;
+      if (s > 0.002 && s < 0.998)
+        scrollTo({ top: L + (s >= 0.5 ? d : 0), behavior: reduce ? "auto" : "smooth" });
     }, 140);
   }
   addEventListener("scroll", collapse, { passive: true });
@@ -730,9 +741,9 @@
       const ink = getComputedStyle(panel).color;
       card.style.visibility = "hidden";
       // where the project page sits once the page is back at the top
-      const g = grid.getBoundingClientRect(), topAt0 = g.top + scrollY;
+      const L0 = ledeH(), g = grid.getBoundingClientRect(), topAt0 = g.top + scrollY - L0;
       const r1 = { left: g.left, top: topAt0, width: g.width, height: Math.max(innerHeight - topAt0 + 40, 200) };
-      if (scrollY > 0) scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+      if (Math.abs(scrollY - L0) > 1) scrollTo({ top: L0, behavior: reduce ? "auto" : "smooth" });
       const D = reduce ? 1 : 720;
       cards.forEach(el => { if (el !== card) el.animate(
         [{ opacity: 1 }, { opacity: 0 }], { duration: D * .6, easing: "ease-in", fill: "forwards" }); });
@@ -747,6 +758,7 @@
         const alt = card.querySelector(`.face--front .panel--${targetPanel} .cover-sketch`)?.alt || "";
         sheetTitle.textContent = alt.split(",")[0] + " — project page";
         grid.hidden = true; page.hidden = false;
+        body.classList.add("lede-off"); scrollTo({ top: 0, behavior: "instant" }); collapse();   // nothing moves on screen
         grid.getAnimations().forEach(a => a.cancel());
         cards.forEach(el => el.getAnimations().forEach(a => { if (a.effect && a.effect.getKeyframes().some(k => "opacity" in k)) a.cancel(); }));
         card.style.visibility = ""; press?.cancel();
@@ -760,7 +772,7 @@
     const card = workCard, sr = sheet.getBoundingClientRect();
     const r1 = { left: sr.left, top: sr.top, width: sr.width, height: Math.min(sr.height, innerHeight - sr.top + 40) };
     // back to the grid, where it was
-    page.hidden = true; grid.hidden = false; body.classList.remove("is-work");
+    page.hidden = true; grid.hidden = false; body.classList.remove("is-work", "lede-off");
     active = -1; layoutGrid(false);
     scrollTo({ top: savedY, behavior: "instant" });
     collapse();

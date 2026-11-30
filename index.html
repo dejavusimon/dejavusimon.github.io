@@ -16,7 +16,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/intro.css">
   <link rel="stylesheet" href="css/home.css">
   <!-- no pinch/double-tap zoom on phones: iOS ignores user-scalable, so the gestures are blocked in script too -->
   <style>html { touch-action: pan-x pan-y; }</style>
@@ -29,8 +28,18 @@
   </script>
 </head>
 <body>
-  <!-- the name sits centred under the zipper, then docks into the top card -->
-  <div class="name-stage" aria-hidden="true"><span class="t-display">DEJAVUSIMON</span></div>
+  <!-- opening screen: the logo and what it means, handwritten; the title and section cards peek in from below -->
+  <section class="lede" aria-label="About the logo">
+    <div class="lede-block">
+      <img class="lede-logo" src="assets/logo-mark.svg" alt="≈">
+      <p class="lede-note">
+        <span class="sr-only">Approximately equal to: means “approximately equal to,” and it’s Simon’s Chinese middle name: a state of contemplation. Designing the familiar, made extraordinary.</span>
+        <img class="lede-full" src="assets/lede/full.png" alt="" width="1241" height="395">
+        <span class="lede-lines" aria-hidden="true"><img src="assets/lede/l1.png" alt="" style="--w:923"><img src="assets/lede/l2.png" alt="" style="--w:996"><img src="assets/lede/l3.png" alt="" style="--w:737"><img src="assets/lede/l4a.png" alt="" style="--w:643"><img src="assets/lede/l4b.png" alt="" style="--w:584"></span>
+      </p>
+    </div>
+    <button class="lede-hint" type="button" aria-label="Scroll to the work"><img src="assets/lede/arrow.png" alt=""></button>
+  </section>
 
   <header class="topbar">
     <div class="topbar-inner">
@@ -313,7 +322,6 @@
     </section>
   </main>
 
-  <script src="js/intro.js"></script>
   <script src="js/home.js"></script>
 </body>
 </html>

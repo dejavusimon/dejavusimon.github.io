@@ -424,3 +424,39 @@ html[data-variant="v3"] .flap-back .flap-label { transition: none; }   /* fold i
 /* V3: "‹ Physical" stays centred in the card the whole time, exactly where the menu's word sits,
    so nothing jumps when the back face takes over or hands back */
 html[data-variant="v3"] .flap-back { place-items: center; padding-left: 0; }
+
+/* ---- Opening screen (replaces the zipper): logo + handwritten note, cards peek from below ----
+   The lede takes the first screen minus --peek; the board starts after it and the fixed top bar
+   is pushed down by --lede-y (set by script: lede height − scroll, never below 0), so the title
+   and section cards ride up with the page and then stay put. */
+:root { --peek: 168px; }
+@media (max-width: 719px) { :root { --peek: 132px; } }
+.lede { position: absolute; top: 0; left: 0; right: 0; height: calc(100svh - var(--peek)); z-index: 1;
+        display: grid; place-items: center; padding: 0 var(--page-gutter); box-sizing: border-box; }
+.lede-block { display: flex; flex-direction: column; align-items: flex-start; gap: 26px; opacity: var(--lede-o, 1); }
+.lede-logo { width: 62px; height: auto; display: block; }
+.lede-note { margin: 0; line-height: 0; }
+.lede-full { width: min(680px, 78vw); height: auto; display: block; }
+.lede-lines { display: none; }
+.lede-hint { position: absolute; left: 50%; bottom: 14px; padding: 6px 12px; border: 0; background: none; cursor: pointer;
+             transform: translateX(-50%); opacity: calc(var(--lede-o, 1) * .85); -webkit-tap-highlight-color: transparent; }
+.lede-hint img { height: 46px; width: auto; display: block; animation: lede-bob 1.6s ease-in-out infinite; }
+@keyframes lede-bob { 0%, 100% { transform: translateY(-4px); } 50% { transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) { .lede-hint img { animation: none; } }
+@media (max-width: 719px) {
+  .lede-logo { width: 45px; }
+  .lede-block { gap: 20px; }
+  .lede-full { display: none; }
+  /* phones: one image per line, the last line broken after "familiar,"; --u scales source pixels */
+  .lede-lines { --u: calc(min(100vw - 2 * var(--page-gutter), 340px) / 996); display: flex; flex-direction: column; gap: calc(30 * var(--u)); }
+  .lede-lines img { width: calc(var(--w) * var(--u)); height: auto; display: block; }
+  .lede-hint img { height: 38px; }
+}
+.board { margin-top: calc(100svh - var(--peek)); }
+.topbar { top: var(--lede-y, 0px); }
+/* on a project page the opening screen steps aside (script moves the scroll by the same amount) */
+body.lede-off .lede { display: none; }
+body.lede-off .board { margin-top: 0; }
+/* dark modes (Digital, Frames): the ink turns white */
+.lede img { transition: filter var(--dur-slow) var(--ease-in-out); }
+body.is-digital .lede img, body.is-frames .lede img { filter: invert(1); }
