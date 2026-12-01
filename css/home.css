@@ -396,7 +396,8 @@ body.is-work .hero-social, body.is-work .hero-intro { display: none; }
 .work-sheet-title { position: absolute; left: var(--card-pad); top: var(--card-pad); font-size: var(--size-small); font-weight: 500;
                     color: var(--sheet-ink, var(--ink)); opacity: .55; }
 .work-zoom { position: fixed; z-index: 60; overflow: hidden; border-radius: var(--radius-card); pointer-events: none; }
-.work-zoom .work-cover { opacity: 1; }
+.work-zoom .work-cover { opacity: 1; z-index: 1; }
+.work-zoom-page { position: absolute; left: 0; top: 0; text-align: left; }
 
 /* ===== V2: toggle card on the left, title card on the right ======================= */
 html[data-variant="v2"] .topbar-inner { grid-template-columns: var(--flap-w, calc((100% - 2 * var(--card-gap)) / 3)) minmax(0, 1fr); }

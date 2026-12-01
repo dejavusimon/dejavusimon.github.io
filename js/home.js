@@ -856,7 +856,8 @@
       const ink = getComputedStyle(panel).color;
       card.style.visibility = "hidden";
       // where the project page sits once the page is back at the top
-      const L0 = ledeH(), g = grid.getBoundingClientRect(), topAt0 = g.top + scrollY - L0;
+      // (the title card may still be closing from its bio: measure as if it were already shut)
+      const L0 = ledeH(), g = grid.getBoundingClientRect(), topAt0 = g.top + scrollY - L0 - Math.max(0, m.h0 - m.hBase);
       const r1 = { left: g.left, top: topAt0, width: g.width, height: Math.max(innerHeight - topAt0 + 40, 200) };
       if (Math.abs(scrollY - L0) > 1) scrollTo({ top: L0, behavior: reduce ? "auto" : "smooth" });
       const D = reduce ? 1 : 720;
@@ -864,7 +865,25 @@
         [{ opacity: 1 }, { opacity: 0 }], { duration: D * .6, easing: "ease-in", fill: "forwards" }); });
       grid.animate([{ transform: "scale(1)" }, { transform: "scale(1.04)" }], { duration: D, easing: EASE_Z, fill: "forwards" });
       z.animate([{ ...box(r0), borderRadius: getComputedStyle(card).borderRadius }, { ...box(r1) }], { duration: D, easing: EASE_Z, fill: "forwards" });
-      clone.animate([{ transform: "scale(1)", opacity: 1 }, { transform: "scale(1.35)", opacity: 0 }], { duration: D, easing: "cubic-bezier(.5, 0, .9, .5)", fill: "forwards" });
+      // a project with its own page: that page is already laid out inside the expanding card, held
+      // still where it will sit, so the card opens like a window onto it as the sketch fades away
+      const tpl = document.getElementById("work-" + slugOf(card));
+      if (tpl) {
+        mountProject(slugOf(card));                                  // the real page loads behind, ready for the swap
+        const pv = document.createElement("div"); pv.className = "work-zoom-page";
+        pv.appendChild(tpl.content.cloneNode(true));
+        pv.querySelectorAll("video").forEach(v => { v.removeAttribute("src"); v.removeAttribute("autoplay"); });
+        pv.querySelectorAll("img").forEach(i => { i.loading = "eager"; });
+        pv.querySelector(".pj-switch")?.classList.remove("is-ready");
+        pv.style.width = r1.width + "px";
+        z.insertBefore(pv, clone);
+        pv.animate([{ transform: `translate(${r1.left - r0.left}px, ${r1.top - r0.top}px)` }, { transform: "translate(0, 0)" }],
+                   { duration: D, easing: EASE_Z, fill: "forwards" });
+        z.animate([{ backgroundColor: bg }, { backgroundColor: getComputedStyle(body).backgroundColor }], { duration: D * .5, easing: "ease-out", fill: "forwards" });
+        clone.animate([{ transform: "scale(1)", opacity: 1 }, { transform: "scale(1.12)", opacity: 0, offset: .4 }, { transform: "scale(1.35)", opacity: 0 }],
+                      { duration: D, easing: "ease-out", fill: "forwards" });
+      } else
+        clone.animate([{ transform: "scale(1)", opacity: 1 }, { transform: "scale(1.35)", opacity: 0 }], { duration: D, easing: "cubic-bezier(.5, 0, .9, .5)", fill: "forwards" });
       tweenWork(1, D);
       if (BACKFLAP) {
         if (!flipping) { stopHint(); lifted = false; flap.classList.remove("is-3d"); flap.style.removeProperty("--fa"); renderFlap(mode); }
@@ -875,8 +894,8 @@
         sheet.style.setProperty("--sheet-bg", bg); sheet.style.setProperty("--sheet-ink", ink);
         const alt = card.querySelector(`.face--front .panel--${targetPanel} .cover-sketch`)?.alt || "";
         sheetTitle.textContent = alt.split(",")[0] + " — project page";
-        mountProject(slugOf(card));
-        grid.hidden = true; page.hidden = false;
+        if (!sheet.querySelector(".pj")) mountProject(slugOf(card));
+        grid.hidden = true; page.hidden = false; requestAnimationFrame(() => placeCurrent?.());
         if (!ledeDone) { ledeDone = true; stopTease(); body.classList.add("lede-off"); }
         scrollTo({ top: 0, behavior: "instant" }); collapse();          // the page is lined up at the top already
         grid.getAnimations().forEach(a => a.cancel());
