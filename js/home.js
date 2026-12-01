@@ -875,6 +875,7 @@
         sheet.style.setProperty("--sheet-bg", bg); sheet.style.setProperty("--sheet-ink", ink);
         const alt = card.querySelector(`.face--front .panel--${targetPanel} .cover-sketch`)?.alt || "";
         sheetTitle.textContent = alt.split(",")[0] + " — project page";
+        mountProject(slugOf(card));
         grid.hidden = true; page.hidden = false;
         if (!ledeDone) { ledeDone = true; stopTease(); body.classList.add("lede-off"); }
         scrollTo({ top: 0, behavior: "instant" }); collapse();          // the page is lined up at the top already
@@ -893,6 +894,7 @@
     const r1 = { left: sr.left, top: sr.top, width: sr.width, height: Math.min(sr.height, innerHeight - sr.top + 40) };
     // back to the grid, where it was
     page.hidden = true; grid.hidden = false; body.classList.remove("is-work");
+    unmountProject();
     active = -1; layoutGrid(false);
     scrollTo({ top: savedY, behavior: "instant" });
     collapse();
@@ -911,6 +913,57 @@
       workOpen = false; workBusy = false; workCard = null;
     }, D + 20);
   }
+  // ---------- 5b. Project pages ----------
+  // A project is a <template id="work-<slug>"> in the page; opening its card clones it into the
+  // sheet. Cards without one keep the plain placeholder sheet.
+  const toTop = document.querySelector(".to-top");
+  const blobbed = new Map();                                         // data: video -> blob: URL (Safari won't stream data: video)
+  function mountProject(slug) {
+    unmountProject();
+    const tpl = document.getElementById("work-" + slug);
+    if (!tpl) return;
+    const frag = tpl.content.cloneNode(true);
+    frag.querySelectorAll("video[src^='data:']").forEach(v => {
+      const src = v.getAttribute("src");
+      if (blobbed.has(src)) { v.src = blobbed.get(src); return; }
+      v.removeAttribute("src");
+      fetch(src).then(r => r.blob()).then(b => { const u = URL.createObjectURL(b); blobbed.set(src, u); v.src = u; v.play?.().catch(() => {}); });
+    });
+    sheet.classList.add("has-project");
+    sheet.appendChild(frag);
+    const pj = sheet.querySelector(".pj");
+    const show = (part, scroll) => {
+      pj.querySelectorAll(".pj-part").forEach(el => { el.hidden = el.dataset.part !== part; });
+      pj.querySelectorAll(".pj-switch [data-show]").forEach(b => b.setAttribute("aria-pressed", b.dataset.show === part));
+      if (scroll) pj.querySelector(".pj-switch").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+      requestAnimationFrame(onScrollTop);
+    };
+    pj.addEventListener("click", e => {
+      const b = e.target.closest("button"); if (!b) return;
+      if (b.dataset.show) show(b.dataset.show, false);
+      else if (b.dataset.go) show(b.dataset.go, true);
+      else if (b.dataset.nextWork) {
+        const next = cards.find(el => el.querySelector(`.cover-sketch[data-slug="${b.dataset.nextWork}"]`));
+        const side = next && MODES.find(mo => next.querySelector(`.panel--${mo.panel} .cover-sketch[data-slug="${b.dataset.nextWork}"]`));
+        if (side) { const path = `/${side.key}/${b.dataset.nextWork}`; route.go(path, true); follow(path, false); }
+      }
+    });
+  }
+  function unmountProject() {
+    sheet.querySelectorAll(".pj video").forEach(v => v.pause());
+    sheet.querySelector(".pj")?.remove();
+    sheet.classList.remove("has-project");
+    toTop.classList.remove("is-on");
+  }
+  // back to top: every work page, over its last stretch
+  function onScrollTop() {
+    const on = workOpen && !page.hidden && scrollY > 400 &&
+               scrollY + innerHeight >= document.documentElement.scrollHeight - innerHeight * 1.5;
+    toTop.classList.toggle("is-on", on);
+  }
+  addEventListener("scroll", onScrollTop, { passive: true });
+  toTop.addEventListener("click", () => scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" }));
+
   grid.addEventListener("click", e => {
     if (workOpen || framesMode()) return;
     const card = e.target.closest(".work-card");
@@ -995,12 +1048,13 @@
     if (initial && m !== mode) setModeNow(m);
     if (!ledeDone) { lockLede(); openTo(1); }                     // a link skips the note and lands on the grid
     const card = slug && cards.find(el => el.querySelector(`.face--front .panel--${MODES[m].panel} .cover-sketch[data-slug="${slug}"]`));
-    if (workOpen && (!card || card !== workCard || m !== mode)) { route.quiet = true; goBack(); }
+    let closing = false;                                            // leaving one work for another: open it once this one has closed
+    if (workOpen && (!card || card !== workCard || m !== mode)) { route.quiet = true; goBack(); closing = true; }
     if (m !== mode) {
       if (!initial && !workOpen && (mode + 1) % MODES.length === m && !flipping) { route.quiet = true; flip(); }
       else setModeNow(m);
     }
-    if (card && !workOpen) setTimeout(() => { route.quiet = true; openWork(card); }, initial ? 120 : 700);
+    if (card && (closing || !workOpen)) setTimeout(() => { route.quiet = true; openWork(card); }, initial ? 120 : 700);
   }
   addEventListener("popstate", () => follow(location.pathname, false));
   addEventListener("resize", () => { measure(); layoutGrid(false); });
