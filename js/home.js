@@ -973,12 +973,117 @@
       Object.assign(thumb.style, boxOf(to));
     }
     requestAnimationFrame(placeThumb); placeCurrent = placeThumb;
+    // page turn between the parts: the card hinges on its left edge like a book page.
+    // forward (Halo -> Ribbon): the Halo page lifts and turns over to the left, uncovering Ribbon;
+    // back (Ribbon -> Halo): the Halo page swings back in from the left and lands over Ribbon.
+    let turning = false;
+    function turnPage(fromEl, toEl, forward) {
+      const D = 1000, slotTop = fromEl.offsetTop;
+      pj.style.position = "relative";
+      const midY = scrollY + innerHeight / 2 - (pj.getBoundingClientRect().top + scrollY);
+      const leaf = (forward ? fromEl : toEl).cloneNode(true);
+      leaf.hidden = false; leaf.classList.add("pj-leaf");
+      // videos can't be cloned mid-play: freeze their current frame onto the turning page
+      const srcEl = forward ? fromEl : toEl, vids = srcEl.querySelectorAll("video");
+      leaf.querySelectorAll("video").forEach((v, i) => {
+        const o = vids[i], c = document.createElement("canvas"), im = document.createElement("img");
+        c.width = o.videoWidth || 16; c.height = o.videoHeight || 9;
+        try { c.getContext("2d").drawImage(o, 0, 0, c.width, c.height); im.src = c.toDataURL("image/jpeg", .85); } catch (e) {}
+        im.className = v.className; im.style.cssText = v.style.cssText; im.alt = "";
+        v.replaceWith(im);
+      });
+      // only what's on screen turns: clip the page to the viewport (plus a margin)
+      const pjTop = pj.getBoundingClientRect().top + scrollY, vTop = scrollY - pjTop - slotTop, vBot = vTop + innerHeight;
+      leaf.style.clipPath = `inset(${Math.max(0, vTop - 40)}px -40px calc(100% - ${vBot + 40}px) -40px)`;
+      Object.assign(leaf.style, { position: "absolute", left: 0, right: 0, top: slotTop + "px", margin: 0, zIndex: 5,
+        transformOrigin: "0 " + (midY - slotTop) + "px", backfaceVisibility: "hidden", pointerEvents: "none" });
+      const shade = document.createElement("div"); shade.className = "pj-leaf-shade"; leaf.appendChild(shade);
+      // the page underneath during the turn
+      const under = forward ? toEl : fromEl;
+      fromEl.hidden = !forward ? false : true; toEl.hidden = forward ? false : true;
+      if (!forward) { fromEl.hidden = false; }
+      pj.appendChild(leaf);
+      const ease = "cubic-bezier(.55, .05, .3, 1)";
+      const pers = `perspective(2600px) translateZ(0)`;
+      const kf = forward
+        ? [{ transform: `${pers} rotateY(0deg)` }, { transform: `${pers} rotateY(-100deg) scale(1.01)`, offset: .55 }, { transform: `${pers} rotateY(-180deg)` }]
+        : [{ transform: `${pers} rotateY(-180deg)` }, { transform: `${pers} rotateY(-80deg) scale(1.01)`, offset: .45 }, { transform: `${pers} rotateY(0deg)` }];
+      const turn = leaf.animate(kf, { duration: D, easing: ease, fill: "forwards" });
+      shade.animate(forward ? [{ opacity: 0 }, { opacity: .55, offset: .5 }, { opacity: .55 }] : [{ opacity: .55 }, { opacity: .55, offset: .5 }, { opacity: 0 }],
+                    { duration: D, easing: ease, fill: "forwards" });
+      const dim = under.animate(forward ? [{ filter: "brightness(.82)" }, { filter: "brightness(1)" }] : [{ filter: "brightness(1)" }, { filter: "brightness(.82)" }],
+                    { duration: D, easing: ease });
+      return turn.finished.catch(() => {}).then(() => { fromEl.hidden = true; toEl.hidden = false; leaf.remove(); });
+    }
+    // desktop: an open book with the spine down the middle. Going forward, the right half of the
+    // current page lifts and turns over the spine; its back carries the left half of the next page.
+    // Going back, the left half turns the other way.
+    function frozenClone(el) {
+      const c = el.cloneNode(true), vids = el.querySelectorAll("video");
+      c.hidden = false;
+      c.querySelectorAll("video").forEach((v, i) => {        // a still image of the current frame (an image survives being copied again; a canvas doesn't)
+        const o = vids[i], cv = document.createElement("canvas"), im = document.createElement("img");
+        cv.width = o.videoWidth || 16; cv.height = o.videoHeight || 9;
+        try { cv.getContext("2d").drawImage(o, 0, 0, cv.width, cv.height); im.src = cv.toDataURL("image/jpeg", .85); } catch (e) {}
+        im.className = v.className; im.style.cssText = v.style.cssText; im.alt = "";
+        v.replaceWith(im);
+      });
+      return c;
+    }
+    function turnSpread(fromEl, toEl, forward) {
+      const D = 1000, slotTop = fromEl.offsetTop;
+      // the seam sits exactly on the card's centre line: measured from its unrounded width
+      const W = fromEl.getBoundingClientRect().width, half = W / 2;
+      pj.style.position = "relative";
+      const pjTop = pj.getBoundingClientRect().top + scrollY;
+      const vTop = scrollY - pjTop - slotTop - 60, vBot = vTop + innerHeight + 120;   // the on-screen band, relative to the card
+      const H = Math.max(fromEl.offsetHeight, toEl.offsetHeight);
+      const fromC = frozenClone(fromEl), toC = frozenClone(toEl);
+      const place = (el, left, width) => Object.assign(el.style, { position: "absolute", top: slotTop + "px", left: left + "px", width: width + "px",
+                                                              height: H + "px", margin: 0, overflow: "hidden", pointerEvents: "none" });
+      const halfOf = (clone, side) => {                     // one half of a page, cut to the on-screen band
+        const box = document.createElement("div");
+        const c = clone.cloneNode(true); Object.assign(c.style, { position: "absolute", top: 0, left: (side === "right" ? -half : 0) + "px", width: W + "px", margin: 0 });
+        box.appendChild(c);
+        box.style.clipPath = `inset(${Math.max(0, vTop)}px 0 calc(100% - ${vBot}px) 0)`;
+        return box;
+      };
+      // static half: the old page's half on the far side of the spine, until the leaf lands on it
+      const still = halfOf(fromC, forward ? "left" : "right"); place(still, forward ? 0 : half, half); still.style.zIndex = 4;
+      // the leaf: front = old page's turning half, back = new page's other half
+      const leaf = document.createElement("div"); place(leaf, forward ? half : 0, half);
+      Object.assign(leaf.style, { overflow: "visible", zIndex: 5, transformStyle: "preserve-3d",
+        transformOrigin: (forward ? "0 " : "100% ") + Math.round((vTop + vBot) / 2) + "px" });
+      const front = halfOf(fromC, forward ? "right" : "left"), back = halfOf(toC, forward ? "left" : "right");
+      [front, back].forEach(f => Object.assign(f.style, { position: "absolute", inset: 0, overflow: "hidden", backfaceVisibility: "hidden" }));
+      back.style.transform = "rotateY(180deg)";
+      const sf = document.createElement("div"), sb = document.createElement("div");
+      sf.className = sb.className = "pj-leaf-shade";
+      sf.style.background = `linear-gradient(${forward ? 90 : 270}deg, rgba(0,0,0,.28), rgba(0,0,0,0) 70%)`;
+      sb.style.background = `linear-gradient(${forward ? 270 : 90}deg, rgba(0,0,0,.28), rgba(0,0,0,0) 70%)`;
+      front.appendChild(sf); back.appendChild(sb);
+      leaf.append(front, back);
+      fromEl.hidden = true; toEl.hidden = false;           // the new page sits underneath
+      pj.append(still, leaf);
+      const ease = "cubic-bezier(.55, .05, .3, 1)", per = "perspective(2400px)", dir = forward ? -1 : 1;
+      const turn = leaf.animate([{ transform: `${per} rotateY(0deg)` }, { transform: `${per} rotateY(${dir * 90}deg) translateZ(30px)`, offset: .5 },
+                                 { transform: `${per} rotateY(${dir * 180}deg)` }], { duration: D, easing: ease, fill: "forwards" });
+      sf.animate([{ opacity: 0 }, { opacity: 1 }], { duration: D / 2, easing: "ease-in", fill: "forwards" });
+      sb.animate([{ opacity: 1 }, { opacity: 1, offset: .5 }, { opacity: 0 }], { duration: D, easing: "ease-out", fill: "forwards" });
+      return turn.finished.catch(() => {}).then(() => { still.remove(); leaf.remove(); });
+    }
     const show = (part, scroll) => {
       const was = sw?.querySelector('[aria-pressed="true"]');
-      pj.querySelectorAll(".pj-part").forEach(el => { el.hidden = el.dataset.part !== part; });
+      const fromEl = pj.querySelector(".pj-part:not([hidden])"), toEl = pj.querySelector(`.pj-part[data-part="${part}"]`);
       pj.querySelectorAll(".pj-switch [data-show]").forEach(b => b.setAttribute("aria-pressed", b.dataset.show === part));
       slideThumb(was, sw?.querySelector('[aria-pressed="true"]'));
-      if (scroll) pj.querySelector(".pj-switch").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+      const go = () => {
+        if (!fromEl || fromEl === toEl || reduce || turning) { pj.querySelectorAll(".pj-part").forEach(el => { el.hidden = el.dataset.part !== part; }); return; }
+        turning = true;
+        (innerWidth >= 720 ? turnSpread : turnPage)(fromEl, toEl, part !== "halo").then(() => { turning = false; requestAnimationFrame(onScrollTop); });
+      };
+      if (scroll) { pj.querySelector(".pj-switch").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }); setTimeout(go, 550); }
+      else go();
       requestAnimationFrame(onScrollTop);
     };
     pj.addEventListener("click", e => {
