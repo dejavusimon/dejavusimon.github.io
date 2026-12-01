@@ -615,7 +615,7 @@
   ];
   const flap = document.querySelector(".flap");
   const face = mo => `<span class="flap-content"><span class="flap-word" style="--lw:var(--lw-${mo.key})">${mo.icon}<span class="flap-label">${mo.word}</span></span></span>`;
-  let mode = 0, flipping = false, targetPanel = "objects";
+  let mode = 0, flipping = false, targetPanel = "objects", backLayer = null;
   function renderFlap(cur, next = cur) {
     // each half wears its own side's colours (fm-physical / fm-digital / fm-frames), so the
     // falling leaf keeps the old side's look while the new one shows behind it
@@ -627,6 +627,7 @@
         <span class="flap-half flap-top leaf-front ${k(cur)}">${face(MODES[cur])}</span>
         <span class="flap-half flap-bottom leaf-back ${k(next)}">${face(MODES[next])}</span>
       </span>`;
+    if (backLayer) flap.appendChild(backLayer);                     // a work page is open: keep its back button on top
   }
   renderFlap(0);
   function setPageMode(i) {
@@ -704,12 +705,13 @@
     const from = faNow(); hintAnim?.cancel();
     hintAnim = flap.animate([{ "--fa": from }, { "--fa": 0 }, { "--fa": 7 }, { "--fa": 0 }, { "--fa": 2 }, { "--fa": 0 }],
                             { duration: 640, easing: "ease-in" });
-    hintAnim.finished.then(() => { if (!flipping) { flap.classList.remove("is-3d"); renderFlap(mode); } }).catch(() => {});
+    hintAnim.finished.then(() => { if (!flipping && !workOpen) { flap.classList.remove("is-3d"); renderFlap(mode); } }).catch(() => {});
   }
   function stopHint() { hintAnim?.cancel(); hintAnim = null; }
   let lifted = false;
   function hintTick() {
-    const ok = ledeDone && !workOpen && !flipping && !document.hidden;
+    if (workOpen) return;                                            // the card is the back button: leave it still
+    const ok = ledeDone && !flipping && !document.hidden;
     if (lifted || !ok) { if (lifted && !flipping) drop(); lifted = false; }
     else { lift(34, 520); lifted = true; }
   }
@@ -773,9 +775,9 @@
   }
   // V2: "‹" slides in from the right of the toggle card and knocks the mode icon rolling away
   const CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.5 4.5 8 12l7.5 7.5"/></svg>';
-  let backLayer = null, backPerEm = 0;
+  let backPerEm = 0;
   function flapToBack() {
-    const mo = MODES[mode];
+    const mo = MODES.find(x => x.panel === targetPanel) || MODES[mode];
     flap.insertAdjacentHTML("beforeend", `<span class="flap-back"><span class="flap-word"><span class="ic"><span class="ic-old">${mo.icon}</span><span class="ic-new">${CHEV}</span></span><span class="flap-label">${mo.word}</span></span></span>`);
     backLayer = flap.lastElementChild; flap.classList.add("is-back");
     { const l = backLayer.querySelector(".flap-label"); backPerEm = l.scrollWidth / parseFloat(getComputedStyle(l).fontSize); }
@@ -839,7 +841,8 @@
   function openWork(card) {
     if (workOpen || workBusy) return;
     workBusy = true; workOpen = true; workCard = card; savedY = Math.max(0, scrollY - ledeH());
-    route.go(`/${MODES[mode].key}/${slugOf(card)}`, !route.quiet); route.quiet = false;
+    const side = MODES.find(mo => mo.panel === targetPanel) || MODES[mode];   // mid-flip: the side being flipped to
+    route.go(`/${side.key}/${slugOf(card)}`, !route.quiet); route.quiet = false;
     if (open) setOpen(false);
     clearTimeout(closeTimer); pending = null;
     const inner = card.querySelector(".work-card-inner");
@@ -863,7 +866,10 @@
       z.animate([{ ...box(r0), borderRadius: getComputedStyle(card).borderRadius }, { ...box(r1) }], { duration: D, easing: EASE_Z, fill: "forwards" });
       clone.animate([{ transform: "scale(1)", opacity: 1 }, { transform: "scale(1.35)", opacity: 0 }], { duration: D, easing: "cubic-bezier(.5, 0, .9, .5)", fill: "forwards" });
       tweenWork(1, D);
-      if (BACKFLAP) flapToBack(); else morphToggle(true);
+      if (BACKFLAP) {
+        if (!flipping) { stopHint(); lifted = false; flap.classList.remove("is-3d"); flap.style.removeProperty("--fa"); renderFlap(mode); }
+        flapToBack();
+      } else morphToggle(true);
       body.classList.add("is-work");
       setTimeout(() => {
         sheet.style.setProperty("--sheet-bg", bg); sheet.style.setProperty("--sheet-ink", ink);
