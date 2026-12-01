@@ -917,6 +917,8 @@
   // A project is a <template id="work-<slug>"> in the page; opening its card clones it into the
   // sheet. Cards without one keep the plain placeholder sheet.
   const toTop = document.querySelector(".to-top");
+  let placeCurrent = null;                                          // re-seats the open project's switch thumb on resize
+  addEventListener("resize", () => placeCurrent?.());
   const blobbed = new Map();                                         // data: video -> blob: URL (Safari won't stream data: video)
   function mountProject(slug) {
     unmountProject();
@@ -932,9 +934,31 @@
     sheet.classList.add("has-project");
     sheet.appendChild(frag);
     const pj = sheet.querySelector(".pj");
+    // the switch's dark thumb: stretches across to the new side first, then its far edge lets go
+    // and it shrinks onto the new button with a small sideways bounce
+    const sw = pj.querySelector(".pj-switch"), thumb = sw?.querySelector(".pj-switch-thumb");
+    const boxOf = b => ({ left: b.offsetLeft + "px", width: b.offsetWidth + "px" });
+    const placeThumb = () => { const on = sw?.querySelector('[aria-pressed="true"]'); if (!thumb || !on) return;
+      thumb.getAnimations().forEach(a => a.cancel()); Object.assign(thumb.style, boxOf(on)); sw.classList.add("is-ready"); };
+    function slideThumb(from, to) {
+      if (!thumb || reduce || from === to) return placeThumb();
+      const a = { l: from.offsetLeft, w: from.offsetWidth }, b = { l: to.offsetLeft, w: to.offsetWidth };
+      const right = b.l > a.l, L = Math.min(a.l, b.l), span = Math.max(a.l + a.w, b.l + b.w) - L, o = 10;
+      const k = (l, w) => ({ left: l + "px", width: w + "px" });
+      const frames = right
+        ? [k(a.l, a.w), k(L, span), k(b.l + o, b.w - o), k(b.l - o * .4, b.w + o * .4), k(b.l + o * .15, b.w - o * .15), k(b.l, b.w)]
+        : [k(a.l, a.w), k(L, span), k(b.l, b.w - o), k(b.l, b.w + o * .4), k(b.l, b.w - o * .15), k(b.l, b.w)];
+      thumb.getAnimations().forEach(x => x.cancel());
+      thumb.animate(frames.map((f, i) => ({ ...f, offset: [0, .38, .66, .82, .93, 1][i] })),
+                    { duration: 720, easing: "cubic-bezier(.45, 0, .2, 1)" });
+      Object.assign(thumb.style, boxOf(to));
+    }
+    requestAnimationFrame(placeThumb); placeCurrent = placeThumb;
     const show = (part, scroll) => {
+      const was = sw?.querySelector('[aria-pressed="true"]');
       pj.querySelectorAll(".pj-part").forEach(el => { el.hidden = el.dataset.part !== part; });
       pj.querySelectorAll(".pj-switch [data-show]").forEach(b => b.setAttribute("aria-pressed", b.dataset.show === part));
+      slideThumb(was, sw?.querySelector('[aria-pressed="true"]'));
       if (scroll) pj.querySelector(".pj-switch").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
       requestAnimationFrame(onScrollTop);
     };
@@ -953,12 +977,12 @@
     sheet.querySelectorAll(".pj video").forEach(v => v.pause());
     sheet.querySelector(".pj")?.remove();
     sheet.classList.remove("has-project");
-    toTop.classList.remove("is-on");
+    toTop.classList.remove("is-on"); placeCurrent = null;
   }
   // back to top: every work page, over its last stretch
   function onScrollTop() {
-    const on = workOpen && !page.hidden && scrollY > 400 &&
-               scrollY + innerHeight >= document.documentElement.scrollHeight - innerHeight * 1.5;
+    const room = document.documentElement.scrollHeight - innerHeight;   // shows from halfway down the page
+    const on = workOpen && !page.hidden && room > 200 && scrollY >= room * .5;
     toTop.classList.toggle("is-on", on);
   }
   addEventListener("scroll", onScrollTop, { passive: true });

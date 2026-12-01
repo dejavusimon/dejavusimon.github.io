@@ -60,11 +60,13 @@ video.pj-media { background: var(--pj-dark); }
 
 /* switch */
 .pj-switch { display: flex; justify-content: center; padding: 12px 0; }
-.pj-switch-track { display: inline-flex; gap: 4px; padding: 5px; border-radius: 999px; background: var(--surface); }
-.pj-switch button { min-height: 52px; min-width: 168px; padding: 0 24px; border: 0; border-radius: 999px; cursor: pointer; background: transparent;
+.pj-switch-track { position: relative; display: inline-flex; gap: 4px; padding: 5px; border-radius: 999px; background: var(--surface); }
+.pj-switch-thumb { position: absolute; top: 5px; bottom: 5px; left: 5px; width: 0; border-radius: 999px; background: var(--pj-dark); pointer-events: none; }
+.pj-switch button { position: relative; z-index: 1; min-height: 52px; min-width: 168px; padding: 0 24px; border: 0; border-radius: 999px; cursor: pointer; background: transparent;
                     color: var(--ink); font: 700 25px/1 var(--font-display); display: inline-flex; align-items: center; justify-content: center;
-                    transition: background-color .25s ease, color .25s ease; }
-.pj-switch button[aria-pressed="true"] { background: var(--pj-dark); color: #fff; }
+                    transition: color .2s ease .12s; }
+.pj-switch button[aria-pressed="true"] { color: #fff; }
+.pj-switch:not(.is-ready) button[aria-pressed="true"] { background: var(--pj-dark); }   /* before the thumb is placed */
 .pj-switch button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
 /* part */
@@ -117,17 +119,20 @@ video.pj-media { background: var(--pj-dark); }
 
 .pj-retro { background: var(--pj-dark); color: #f2f2f2; border-radius: 16px; padding: clamp(24px, 3.5vw, 48px); display: flex; flex-direction: column; gap: 24px; }
 .pj-retro .pj-label { color: var(--pms-1235, #ffb81c); }
-.pj-retro-cols { display: flex; flex-wrap: wrap; gap: 40px; }
-.pj-retro-cols > div { flex: 1 1 340px; display: flex; flex-direction: column; gap: 12px; }
+/* issue | opportunity; the opportunity column is as wide as its longest list line, so each line stays on one row */
+.pj-retro { padding: 48px; }
+.pj-retro-cols { display: grid; grid-template-columns: minmax(0, 1fr) max-content; gap: 48px; align-items: start; }
+.pj-retro-cols > div { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .pj-retro h3 { font: 700 26px/1.2 var(--font-display); }
 .pj-retro p { font-size: 16.5px; line-height: 1.6; color: #d4d4d4; }
-.pj-retro dl { display: flex; flex-direction: column; gap: 10px; margin: 4px 0 0; }
-.pj-retro dl > div { display: flex; gap: 12px; align-items: baseline; }
-.pj-retro dt { font: 700 15px/1.4 var(--font-display); color: var(--pms-1235, #ffb81c); white-space: nowrap; }
-.pj-retro dd { margin: 0; font-size: 15px; line-height: 1.5; color: #d4d4d4; }
+.pj-retro-cols > div:last-child > p { width: 0; min-width: 100%; }      /* the paragraph wraps to the list's width, never widens it */
+.pj-retro dl { display: grid; grid-template-columns: max-content max-content; column-gap: 14px; row-gap: 10px; margin: 4px 0 0; }
+.pj-retro dl > div { display: contents; }
+.pj-retro dt { font: 700 15px/1.5 var(--font-display); color: var(--pms-1235, #ffb81c); white-space: nowrap; }
+.pj-retro dd { margin: 0; font-size: 15px; line-height: 1.5; color: #d4d4d4; white-space: nowrap; }
+.pj-retro > :last-child, .pj-retro-cols > div > :last-child { margin-bottom: 0; }
 
-.pj-next { display: flex; }
-.pj-next.is-end { justify-content: flex-end; }
+.pj-next { display: flex; justify-content: center; }
 .pj-btn { min-height: 48px; padding: 0 22px; border: 1.5px solid var(--ink); border-radius: 999px; background: transparent; color: var(--ink); cursor: pointer;
           display: inline-flex; align-items: center; gap: 10px; font: 700 16px/1 var(--font-display); text-decoration: none; }
 .pj-btn svg { width: 16px; height: 16px; }
@@ -163,5 +168,11 @@ video.pj-media { background: var(--pj-dark); }
   .pj-switch button { flex: 1; min-width: 0; font-size: 21px; }
   .pj-stats b { font-size: 28px; }
   .pj-tech b { font-size: 22px; }
+  .pj-retro { padding: 28px; }
+  .pj-retro-cols { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .pj-retro-cols > div:last-child > p { width: auto; }
+  .pj-retro dl { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
+  .pj-retro dd { white-space: normal; margin-bottom: 10px; }
+  .pj-switch-track { justify-content: stretch; }
   .to-top { right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
 }
