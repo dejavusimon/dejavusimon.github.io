@@ -121,6 +121,9 @@ video.pj-media { background: var(--pj-dark); }
 
 .pj-retro { background: var(--pj-dark); color: #f2f2f2; border-radius: 16px; padding: clamp(24px, 3.5vw, 48px); display: flex; flex-direction: column; gap: 24px; }
 .pj-retro .pj-label { color: var(--pms-1235, #ffb81c); }
+/* final product shots: a row of three across the top of the dark block, then Looking back */
+.pj-finals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: -8px 0 20px; }
+.pj-final { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; display: block; background: #2a2a2a; }
 /* issue | opportunity; the opportunity column is as wide as its longest list line, so each line stays on one row */
 .pj-retro { padding: 48px; }
 .pj-retro-cols { display: grid; grid-template-columns: minmax(0, 1fr) max-content; gap: 48px; align-items: start; }
@@ -165,6 +168,11 @@ video.pj-media { background: var(--pj-dark); }
   .pj-nextwork { align-self: center; margin-left: auto; flex: none; }
 }
 
+/* phones: tap a photo and it lifts out of the page, full width, over an 80% black */
+.pj-lightbox { position: fixed; inset: 0; z-index: 90; background: rgba(0,0,0,0); transition: background-color .3s ease; cursor: zoom-out; }
+.pj-lightbox.is-on { background: rgba(0,0,0,.8); }
+.pj-lightbox img { position: fixed; left: 0; top: 0; border-radius: 12px; object-fit: cover; transform-origin: 0 0; will-change: transform; }
+
 /* back to top: one button for every work page; shows over the last stretch of the page */
 .to-top { position: fixed; right: 24px; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); z-index: 40; width: 52px; height: 52px; border-radius: 999px;
           border: 0; background: var(--pj-dark, #1f1f1f); color: #fff; display: grid; place-items: center; cursor: pointer;
@@ -192,6 +200,11 @@ video.pj-media { background: var(--pj-dark); }
   .pj-stats b { font-size: 28px; }
   .pj-tech b { font-size: 22px; }
   .pj-retro { padding: 28px; }
+  /* phones: a swipeable strip that steps on by itself (a beat on each photo); the next one peeks in */
+  .pj-finals { display: flex; gap: 10px; margin: -12px -28px 8px; padding: 0 28px; overflow-x: auto; scroll-snap-type: x mandatory;
+               scroll-padding: 0 28px; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+  .pj-finals::-webkit-scrollbar { display: none; }
+  .pj-final { flex: 0 0 86%; scroll-snap-align: start; cursor: zoom-in; }
   .pj-retro-cols { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .pj-retro-cols > div:last-child > p { width: auto; }
   .pj-retro dl { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }

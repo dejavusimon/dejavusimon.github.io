@@ -993,6 +993,7 @@
     sheet.appendChild(frag);
     const pj = sheet.querySelector(".pj");
     pj.querySelectorAll(".pj-card, .pj-nextwork").forEach(el => window.__smooth?.(el));   // continuous corners, as everywhere else
+    setupFinals(pj);
     // the switch's dark thumb: stretches across to the new side first, then its far edge lets go
     // and it shrinks onto the new button with a small sideways bounce
     const sw = pj.querySelector(".pj-switch"), thumb = sw?.querySelector(".pj-switch-thumb");
@@ -1196,7 +1197,57 @@
       }
     });
   }
+  // Final product shots on phones: the strip steps on by itself, holding about a second on each
+  // photo (it waits while a finger is on it, and only runs while on screen); tapping a photo
+  // lifts it out of the page to full width over an 80% black, and a tap anywhere puts it back.
+  let finalsTimers = [];
+  function setupFinals(pj) {
+    pj.querySelectorAll(".pj-finals").forEach(strip => {
+      const imgs = [...strip.querySelectorAll(".pj-final")];
+      let seen = false, held = 0, timer = 0;
+      new IntersectionObserver(es => { seen = es[0].isIntersecting; }, { threshold: .6 }).observe(strip);
+      strip.addEventListener("touchstart", () => { held = performance.now(); }, { passive: true });
+      strip.addEventListener("pointerdown", () => { held = performance.now(); });
+      const step = () => {
+        timer = setTimeout(step, 1000 + 450);                        // a second's hold plus the glide
+        if (!phone() || !seen || reduce || document.hidden || strip.offsetParent === null || document.querySelector(".pj-lightbox") || performance.now() - held < 3000) return;
+        const at = Math.round(strip.scrollLeft / (imgs[1].offsetLeft - imgs[0].offsetLeft));
+        const next = at + 1 >= imgs.length || strip.scrollLeft >= strip.scrollWidth - strip.clientWidth - 2 ? 0 : at + 1;
+        strip.scrollTo({ left: imgs[next].offsetLeft - imgs[0].offsetLeft, behavior: "smooth" });
+      };
+      timer = setTimeout(step, 1000); finalsTimers.push(() => clearTimeout(timer));
+      imgs.forEach(img => img.addEventListener("click", () => { if (phone()) liftPhoto(img); }));
+    });
+  }
+  function liftPhoto(img) {
+    const r = img.getBoundingClientRect(), box = document.createElement("div"), big = img.cloneNode();
+    box.className = "pj-lightbox"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", img.alt);
+    const nw = img.naturalWidth || 4, nh = img.naturalHeight || 3;
+    const W = innerWidth - 24, H = Math.min(innerHeight - 48, W * nh / nw), w = H * nw / nh;   // the whole photo, as wide as fits
+    const fx = (innerWidth - w) / 2, fy = (innerHeight - H) / 2;
+    Object.assign(big.style, { width: w + "px", height: H + "px", objectFit: "cover" });
+    box.appendChild(big); document.body.appendChild(box);
+    // from the cropped tile to the whole photo without stretching: one even scale, with the crop
+    // drawn as an inset that opens up as it grows
+    const at = rr => { const k = Math.max(rr.width / w, rr.height / H), ix = (w - rr.width / k) / 2, iy = (H - rr.height / k) / 2;
+      return { t: `translate(${rr.left + rr.width / 2 - k * w / 2}px, ${rr.top + rr.height / 2 - k * H / 2}px) scale(${k})`,
+               c: `inset(${iy}px ${ix}px round ${12 / k}px)` }; };
+    const from = at(r), to = { t: `translate(${fx}px, ${fy}px) scale(1)`, c: "inset(0px 0px round 12px)" };
+    big.style.transform = to.t; big.style.clipPath = to.c; big.style.borderRadius = "0";
+    big.animate([{ transform: from.t, clipPath: from.c }, { transform: to.t, clipPath: to.c }],
+                { duration: reduce ? 1 : 440, easing: "cubic-bezier(.2, .9, .25, 1.04)" });
+    img.style.visibility = "hidden";
+    requestAnimationFrame(() => box.classList.add("is-on"));
+    box.addEventListener("click", () => {
+      const back = at(img.getBoundingClientRect());
+      box.classList.remove("is-on");
+      big.animate([{ transform: to.t, clipPath: to.c }, { transform: back.t, clipPath: back.c }], { duration: reduce ? 1 : 320, easing: "cubic-bezier(.4, 0, .2, 1)", fill: "forwards" })
+        .finished.then(() => { img.style.visibility = ""; box.remove(); });
+    }, { once: true });
+  }
   function unmountProject() {
+    finalsTimers.forEach(f => f()); finalsTimers = [];
+    document.querySelectorAll(".pj-lightbox").forEach(b => b.remove());
     sheet.querySelectorAll(".pj video").forEach(v => v.pause());
     sheet.querySelector(".pj")?.remove();
     sheet.classList.remove("has-project");
