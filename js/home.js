@@ -811,6 +811,7 @@
   const CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.5 4.5 8 12l7.5 7.5"/></svg>';
   let backPerEm = 0;
   function flapToBack() {
+    backLayer?.remove(); backLayer = null;                          // work → work: the last page's layer may still be on its way out
     const mo = MODES.find(x => x.panel === targetPanel) || MODES[mode];
     flap.insertAdjacentHTML("beforeend", `<span class="flap-back"><span class="flap-word"><span class="ic"><span class="ic-old">${mo.icon}</span><span class="ic-new">${CHEV}</span></span><span class="flap-label">${mo.word}</span></span></span>`);
     backLayer = flap.lastElementChild; flap.classList.add("is-back");
@@ -836,6 +837,7 @@
   }
   function flapToMenu() {
     if (!backLayer) return Promise.resolve();
+    const layer = backLayer;
     const oldI = backLayer.querySelector(".ic-old"), newI = backLayer.querySelector(".ic-new"), ic = backLayer.querySelector(".ic");
     oldI.getAnimations().forEach(a => a.cancel());
     // the word heads back to the middle of the card it is about to become
@@ -851,7 +853,9 @@
                              { transform: "translateX(0) rotate(0deg)", opacity: 1 }],
                             { duration: 700 * KICK, delay: 120 * KICK, easing: "cubic-bezier(.2, .6, .3, 1)", fill: "both" });
     return Promise.all([a1.finished, a2.finished]).then(() => {
-      backLayer.remove(); backLayer = null; flap.classList.remove("is-back");
+      layer.remove();
+      if (backLayer !== layer) return;                              // the next work has already put up its own back button
+      backLayer = null; flap.classList.remove("is-back");
       flap.setAttribute("aria-label", `Showing ${MODES[mode].word.toLowerCase()}. Flip to show ${MODES[(mode + 1) % 3].word.toLowerCase()}`);
     });
   }
