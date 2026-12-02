@@ -1064,12 +1064,14 @@
       const src = v.getAttribute("src");
       if (blobbed.has(src)) { v.src = blobbed.get(src); return; }
       v.removeAttribute("src");
-      fetch(src).then(r => r.blob()).then(b => { const u = URL.createObjectURL(b); blobbed.set(src, u); v.src = u; v.play?.().catch(() => {}); });
+      fetch(src).then(r => r.blob()).then(b => { const u = URL.createObjectURL(b); blobbed.set(src, u); v.src = u;
+        const r = v.getBoundingClientRect(); if (!v.closest("[hidden]") && r.bottom > innerHeight * .33 && r.top < innerHeight * .67) v.play?.().catch(() => {}); });
     });
     sheet.classList.add("has-project");
     sheet.appendChild(frag);
     const pj = sheet.querySelector(".pj");
-    pj.querySelectorAll(".pj-card, .pj-nextwork").forEach(el => window.__smooth?.(el));   // continuous corners, as everywhere else
+    pj.querySelectorAll(".pj-card, .pj-nextwork").forEach(el => window.__smooth?.(el));
+    watchVideos(pj);   // continuous corners, as everywhere else
     setupFinals(pj);
     // the switch's dark thumb: stretches across to the new side first, then its far edge lets go
     // and it shrinks onto the new button with a small sideways bounce
@@ -1137,14 +1139,19 @@
     // current page lifts and turns over the spine; its back carries the left half of the next page.
     // Going back, the left half turns the other way.
     function frozenClone(el) {
-      const c = el.cloneNode(true), vids = el.querySelectorAll("video");
+      // copied as markup with every <video> already swapped for a still image, so no second video
+      // element is ever made: on iPhones a copied video can take over the real one's picture,
+      // leaving the page's own player blank after a turn
+      const vids = el.querySelectorAll("video"), t = document.createElement("template");
+      t.innerHTML = el.outerHTML.replace(/<video\b[^>]*>[\s\S]*?<\/video>/g, '<img data-vstill alt="">');
+      const c = t.content.firstElementChild;
       c.hidden = false;
-      c.querySelectorAll("video").forEach((v, i) => {        // a still image of the current frame (an image survives being copied again; a canvas doesn't)
-        const o = vids[i], cv = document.createElement("canvas"), im = document.createElement("img");
+      c.querySelectorAll("[data-vstill]").forEach((im, i) => {   // a still of the current frame (an image survives being copied again; a canvas doesn't)
+        const o = vids[i]; if (!o) return;
+        const cv = document.createElement("canvas");
         cv.width = o.videoWidth || 16; cv.height = o.videoHeight || 9;
-        try { cv.getContext("2d").drawImage(o, 0, 0, cv.width, cv.height); im.src = cv.toDataURL("image/jpeg", .85); } catch (e) {}
-        im.className = v.className; im.style.cssText = v.style.cssText; im.alt = "";
-        v.replaceWith(im);
+        try { if (o.readyState >= 2) { cv.getContext("2d").drawImage(o, 0, 0, cv.width, cv.height); im.src = cv.toDataURL("image/jpeg", .85); } } catch (e) {}
+        im.className = o.className; im.style.cssText = o.style.cssText; im.removeAttribute("data-vstill");
       });
       return c;
     }
@@ -1345,6 +1352,27 @@
         .finished.then(() => { img.style.visibility = ""; box.remove(); });
     }, { once: true });
   }
+  // Project videos play only while they are on screen (at least a third showing) and pause
+  // when they leave it, so nothing starts on page load. A paused video that hasn't played yet
+  // is nudged to its first frame so phones show a picture instead of an empty player; and it
+  // re-checks when a part is switched in, since the part was hidden until then.
+  let vidIO = null;
+  function watchVideos(pj) {
+    vidIO?.disconnect();
+    const vids = [...pj.querySelectorAll("video")];
+    vids.forEach(v => {
+      v.removeAttribute("autoplay"); v.autoplay = false; v.muted = true; v.pause();
+      const firstFrame = () => { if (v.paused && v.currentTime < .01) { try { v.currentTime = .01; } catch (e) {} } };
+      v.addEventListener("loadedmetadata", firstFrame); if (v.readyState >= 1) firstFrame();
+    });
+    vidIO = new IntersectionObserver(es => es.forEach(e => {
+      const v = e.target;
+      if (e.isIntersecting && e.intersectionRatio >= .33 && !document.hidden) v.play?.().catch(() => {});
+      else v.pause();
+    }), { threshold: [0, .33, .6] });
+    vids.forEach(v => vidIO.observe(v));
+  }
+  document.addEventListener("visibilitychange", () => { if (document.hidden) sheet.querySelectorAll(".pj video").forEach(v => v.pause()); });
   // ---------- 5c. 404 ----------
   // Any address the site doesn't have opens this in place of the grid, like a work page: the
   // title card and section card stay, the section card is the way back (to Physical), and the
@@ -1459,7 +1487,7 @@
   function unmountProject() {
     finalsTimers.forEach(f => f()); finalsTimers = [];
     document.querySelectorAll(".pj-lightbox").forEach(b => b.remove());
-    sheet.querySelectorAll(".pj video").forEach(v => v.pause());
+    sheet.querySelectorAll(".pj video").forEach(v => v.pause()); vidIO?.disconnect(); vidIO = null;
     sheet.querySelector(".pj")?.remove();
     errStop?.(); errStop = null; sheet.querySelector(".err")?.remove();
     sheet.classList.remove("has-project");
