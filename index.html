@@ -71,7 +71,7 @@
   <main class="board">
     <h1 class="sr-only">DEJAVUSIMON — Sisheng Su</h1>
     <section class="work-grid" aria-label="Work">
-      <div class="grid-pool" aria-hidden="true"></div>
+      <div class="grid-pool" aria-hidden="true" hidden></div>
       <article class="work-card" tabindex="0" data-work="halo-ribbon" data-c1="#6c5452" data-c2="#aa948a">
         <div class="work-card-inner">
           <div class="face face--front" data-show="objects">
@@ -334,6 +334,21 @@
       <section class="work-page" aria-label="Project" hidden>
       <div class="work-sheet"><span class="work-sheet-title"></span></div>
     </section>
+  <!-- 404: shown in place of the grid for any address the site doesn't have -->
+  <template id="error-404">
+    <div class="err" role="region" aria-label="Page not found">
+      <div class="err-head">
+        <div class="err-404"><img src="assets/error/404-0.webp" alt="404"></div>
+        <div class="err-note"><img src="assets/error/note-0.webp" alt="Nothing to see here. Dodge a few sketches, then head back to work."></div>
+      </div>
+      <canvas class="err-game" aria-label="Mini game: move the UFO left and right to dodge the falling sketches. Arrow keys on a keyboard, or drag a finger."></canvas>
+      <div class="err-sprites" hidden>
+        <img data-big src="assets/error/404-0.webp" alt=""><img data-big src="assets/error/404-1.webp" alt=""><img data-big src="assets/error/404-2.webp" alt=""><img data-note src="assets/error/note-0.webp" alt=""><img data-note src="assets/error/note-1.webp" alt=""><img data-note src="assets/error/note-2.webp" alt="">
+        <img data-ufo src="assets/error/ufo-0.webp" alt=""><img data-ufo src="assets/error/ufo-1.webp" alt=""><img data-ufo src="assets/error/ufo-2.webp" alt="">
+        <img data-ob src="assets/error/ob/chameleon.webp" alt=""><img data-ob src="assets/error/ob/glub-lamp.webp" alt=""><img data-ob src="assets/error/ob/goodeat.webp" alt=""><img data-ob src="assets/error/ob/halo-ribbon.webp" alt=""><img data-ob src="assets/error/ob/mono-dashboard.webp" alt=""><img data-ob src="assets/error/ob/motus.webp" alt=""><img data-ob src="assets/error/ob/portfolio-site.webp" alt=""><img data-ob src="assets/error/ob/row-collection.webp" alt=""><img data-ob src="assets/error/ob/temp-tableware.webp" alt=""><img data-ob src="assets/error/ob/trio.webp" alt=""><img data-ob src="assets/error/ob/viso.webp" alt=""><img data-ob src="assets/error/ob/vitae.webp" alt=""><img data-ob src="assets/error/ob/your-way-home.webp" alt=""><img data-ob src="assets/error/ob/yuan-mouensis.webp" alt="">
+      </div>
+    </div>
+  </template>
   <template id="work-halo-ribbon">
   <div class="pj">
     <header class="pj-card pj-head">

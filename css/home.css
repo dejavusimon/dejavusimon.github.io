@@ -79,7 +79,7 @@ body.is-docked .hero-name { visibility: visible; }
 .name-clip { display: block; overflow: hidden; }
 .hero-name .t-name { display: block; white-space: nowrap; transform-origin: 0 0; }
 .is-flying .card--hero, .is-flying .name-clip { overflow: visible; }
-.name-mark { position: absolute; left: 0; top: 0; color: var(--ink); opacity: 0; pointer-events: none; }
+.name-mark { position: absolute; left: 0; top: 0; color: var(--ink); opacity: 0; pointer-events: none; transform-origin: 50% 60%; }
 
 /* ---- Work grid: 12 equal cards; the hovered one grows to 2 × 2 and the rest reflow ---- */
 .board {
@@ -133,6 +133,7 @@ body.is-home .panel--frames:not(.is-empty) { background: transparent; }
 /* each blob is its own soft-edged gradient (no blur filter: a page-sized blur was too slow to
    paint while scrolling, so rows of photos showed up half drawn) */
 .is-frames .grid-pool { opacity: 1; }
+.grid-pool[hidden] { display: none; }
 .grid-pool i { position: absolute; left: 0; top: 0; opacity: 1;
                background: radial-gradient(closest-side, var(--c) 0%, color-mix(in srgb, var(--c) 80%, transparent) 30%,
                  color-mix(in srgb, var(--c) 45%, transparent) 58%, color-mix(in srgb, var(--c) 15%, transparent) 82%, transparent 100%);

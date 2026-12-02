@@ -61,7 +61,7 @@
                     - (phone() ? 34 : 0);                         // phones: room for the cross beside the name
       const ctx = document.createElement("canvas").getContext("2d"), cs = getComputedStyle(name);
       ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-      const w = ctx.measureText(name.textContent.trim()).width;
+      const w = ctx.measureText(name.textContent.trim()).width + parseFloat(cs.fontSize) * 1.12;   // + the logo in front
       if (w > avail) name.style.fontSize = parseFloat(cs.fontSize) * avail / w * 0.98 + "px";
     }
     const cs = getComputedStyle(name), size = parseFloat(cs.fontSize);
@@ -77,10 +77,13 @@
     name.style.marginLeft = -bearing + "px";
     name.style.marginBottom = -(size - topInset - cap) + "px";      // block height = cap height
     clip.style.width = "";
+    // the logo sits in front of the name, as tall as the capitals; the name starts a short gap after it
+    const mW = cap * (168.425 / 138.422), mG = cap * .34;
+    clip.style.marginLeft = mW + mG + "px";
     const pad = parseFloat(getComputedStyle(hero).paddingTop);
     m = {
       cap, pad,
-      fullW: clip.scrollWidth,
+      fullW: clip.scrollWidth, mW, mG,
       dW: D.actualBoundingBoxRight - bearing + 1,                   // just the D
       h0: 0,
       flapW: flapWidth(),
@@ -278,12 +281,14 @@
     block.style.opacity = 1 - fade;
     hero.style.setProperty("--tog-s", lerp(1, m.togS || 0.7, BACKFLAP ? 0 : E * ease(c)));
     bar.style.setProperty("--c", c.toFixed(3));
+    // collapsing: the whole name block shrinks while the name folds away to the right of the logo
+    // (its box narrows and the letters fade together), until only the logo is left
     const a = ease(clamp(c / 0.75));                 // shorten + shrink
-    const b = ease(clamp((c - 0.7) / 0.3));          // D → mark
-    clip.style.width = lerp(m.fullW, m.dW, a) + "px";
+    clip.style.width = lerp(m.fullW, 0, a) + "px";
+    clip.style.marginLeft = m.mW + m.mG * (1 - a) + "px";
     block.style.transform = `scale(${lerp(1, m.sMin, a)})`;
-    name.style.opacity = 1 - b;
-    mark.style.opacity = b * (1 - (BACKFLAP ? 0 : E));
+    name.style.opacity = 1 - ease(clamp(c / 0.6));
+    mark.style.opacity = 1 - (BACKFLAP ? 0 : E);
     body.classList.toggle("is-collapsed", c > 0.3);
   }
   // Opening screen: the page scrolls through it first (the top bar rides up from the bottom),
@@ -294,7 +299,7 @@
   // by its height and the scroll by the same amount, so nothing shifts and there is no way back up.
   // Locked when scrolling comes to rest past it, so a phone's momentum scroll isn't cut short.
   let ledeDone = false, ledeTimer, userOpened = false;
-  let teaseTimer = 0, rushing = false;               // the note's teaser, and the quick run back to Physical (section 4)
+  let teaseTimer = 0, rushing = false, poolTimer = 0;               // the note's teaser, and the quick run back to Physical (section 4)
   function lockLede(home = true) {
     if (ledeDone || !lede) return;
     if (home && mode !== 0) rushHome();
@@ -412,6 +417,8 @@
        { transform: "translate(0px, 0px) scale(1)" }],
       { duration: 800, delay: 400, easing: "cubic-bezier(.65, 0, .35, 1)", fill: "backwards" }
     ).finished.then(() => body.classList.remove("is-flying"));
+    mark.animate([{ opacity: 0, transform: "scale(.6)" }, { opacity: 1, transform: "scale(1)" }],
+                 { duration: 420, delay: 1050, easing: "cubic-bezier(.3, 1.4, .5, 1)", fill: "backwards" });
     shown.then(() => { body.classList.remove("is-revealing"); unlockWhenStill(); queueLit(); });
   }
 
@@ -468,18 +475,29 @@
     pos = next;
     grid.classList.toggle("no-anim", !animate);
     let rows = 0; slots = [];
+    cards.forEach((_, i) => { if (!gone(i)) rows = Math.max(rows, pos[i].r + pos[i].n); });
+    // cards this side doesn't use wait (faded out) folded up inside the last row, so the page
+    // ends with the side's own work instead of scrolling on past it
+    const lastY = Math.max(0, rows - 1) * (ch + gap);
     cards.forEach((el, i) => {
       el.classList.toggle("is-gone", gone(i));
       el.toggleAttribute("inert", gone(i));
       const { r, c, n } = pos[i];
-      if (!gone(i)) rows = Math.max(rows, r + n);
-      const x = c * (cw + gap), y = r * (ch + gap), w = n * cw + (n - 1) * gap, h = n * ch + (n - 1) * gap;
+      const x = c * (cw + gap), y = Math.min(r * (ch + gap), gone(i) ? lastY : Infinity), w = n * cw + (n - 1) * gap, h = n * ch + (n - 1) * gap;
       if (!gone(i)) slots.push({ i, x, y, w, h });
       el.style.transform = `translate(${x}px, ${y}px)`;
       el.style.width = w + "px"; el.style.height = h + "px";
       el.classList.toggle("is-open", i === active);
     });
-    grid.style.height = rows * ch + (rows - 1) * gap + "px";
+    const gh = rows * ch + (rows - 1) * gap;
+    grid.style.height = gh + "px";
+    // ...but always leave just enough scroll for the title and section cards to fold away
+    if (m.h0 && !workOpen) {
+      const wrap = grid.parentElement, pad = parseFloat(getComputedStyle(wrap).paddingBottom) || 0;
+      const docH = grid.getBoundingClientRect().top + scrollY + gh + pad;   // where the page ends with this side
+      const short = ledeH() + (m.h0 - m.hMin) + 2 - (docH - innerHeight);
+      if (short > 0) grid.style.height = gh + Math.ceil(short) + "px";
+    }
     // colour pool: two blobs per photo card, in that photo's own colours, centred on the card
     slots.forEach(({ i, x, y, w, h }) => {
       const el = cards[i]; if (!el.dataset.c1) return;
@@ -641,6 +659,11 @@
     root.dataset.mode = MODES[i].key;
     body.classList.toggle("is-digital", i === 1);
     body.classList.toggle("is-frames", i === 2);
+    // the colour pool only belongs to Frames; once it has faded out it is taken out of the
+    // layout too, so its blobs can't stretch Physical or Digital past their own last row
+    const pool = grid.querySelector(".grid-pool");
+    clearTimeout(poolTimer);
+    if (i === 2) pool.hidden = false; else poolTimer = setTimeout(() => { pool.hidden = true; }, 1050);
   }
   // opts (the rush back to Physical on leaving the note): speed scales every duration;
   // cards:false leaves the cards alone (they already turned to the end side on the first step);
@@ -674,7 +697,18 @@
     resetMaps();
     setTimeout(queueLit, 900);
     if (next === 2) active = -1;                                     // collapse any open card entering Frames
-    if (doLayout) layoutGrid(true);
+    if (doLayout) {
+      // a shorter side (Frames -> Physical): rather than the page snapping up when it gets shorter,
+      // hold the old height a moment and glide up to the new side's end as the cards turn
+      const h0 = grid.offsetHeight;
+      layoutGrid(true);
+      const end = document.documentElement.scrollHeight - innerHeight - (h0 - grid.offsetHeight);
+      if (grid.offsetHeight < h0 && scrollY > end && !reduce) {
+        grid.style.minHeight = h0 + "px";
+        scrollTo({ top: Math.max(0, end), behavior: "smooth" });
+        setTimeout(() => { grid.style.minHeight = ""; }, 700);
+      }
+    }
     const label = `Showing ${MODES[next].word.toLowerCase()}. Flip to show ${MODES[(next + 1) % 3].word.toLowerCase()}`;
     const done = () => { mode = next; renderFlap(mode); flipping = false; flap.setAttribute("aria-label", label);
                          if (ledeDone && !workOpen && !rushing) route.go("/" + MODES[mode].key, !route.quiet); route.quiet = false; };
@@ -760,6 +794,7 @@
   flap.addEventListener("click", () => {
     if (!ledeDone) return;                                          // on the note the card only shows, it doesn't switch
     stopTease();
+    if (errOpen) { closeError(); requestAnimationFrame(() => flip()); return; }   // 404: on to the next side, grid back
     if (workOpen) { if (BACKFLAP) goBack(); } else flip();
   });
   flap.removeAttribute("aria-pressed");
@@ -877,6 +912,47 @@
     window.__smooth?.(z);
     return { z, clone, bg: z.style.background, panel };
   }
+  // Covers that draw more than one product hand each one over to its own render at the top of
+  // the project page: the pieces of the marker drawing are cut out and fly (and turn a little)
+  // to where the renders will sit, then cross-fade into them. Regions are in the cover's
+  // 1000 × 1000 drawing; the targets are the page's .pj-heroes images, in order.
+  const HERO_PIECES = {
+    "halo-ribbon": [ { x: 170, y: 0, w: 610, h: 445, turn: -5 },        // the Halo, top of the drawing -> left render
+                     { x: 110, y: 470, w: 790, h: 530, turn: 4 } ],     // the Ribbon, below it -> right render
+  };
+  function heroHandoff(card, clone, pv, r1, D) {
+    const regions = HERO_PIECES[slugOf(card)], heroes = [...pv.querySelectorAll(".pj-heroes img")];
+    if (!regions || heroes.length < regions.length) return;
+    const lit = parseFloat(clone.querySelector(".cover-marker").style.opacity) > .5;
+    const src = clone.querySelector(lit ? ".cover-marker" : ".cover-sketch");
+    const ir = src.getBoundingClientRect(), u = Math.min(ir.width, ir.height) / 1000;   // object-fit: contain
+    const ox = ir.left + (ir.width - 1000 * u) / 2, oy = ir.top + (ir.height - 1000 * u) / 2;
+    const pr = pv.getBoundingClientRect(), pb = getComputedStyle(body).backgroundColor;
+    clone.querySelectorAll("img").forEach(i => i.style.visibility = "hidden");     // the pieces carry the drawing now
+    regions.forEach((g, i) => {
+      const hero = heroes[i], hr = hero.getBoundingClientRect();
+      const to = { left: r1.left + hr.left - pr.left, top: r1.top + hr.top - pr.top, width: hr.width, height: hr.height };
+      const piece = document.createElement("div"), img = document.createElement("img");
+      piece.className = "hero-piece"; img.src = src.currentSrc || src.src; img.alt = "";
+      Object.assign(piece.style, { position: "fixed", left: 0, top: 0, width: g.w * u + "px", height: g.h * u + "px", overflow: "hidden",
+        zIndex: 60, pointerEvents: "none", mixBlendMode: "multiply", transformOrigin: "0 0", willChange: "transform, opacity" });
+      Object.assign(img.style, { position: "absolute", left: -g.x * u + "px", top: -g.y * u + "px", width: 1000 * u + "px", height: 1000 * u + "px", maxWidth: "none" });
+      piece.appendChild(img); document.body.appendChild(piece);
+      // start: exactly where it is drawn on the card; end: fitted inside the render's frame
+      const x0 = ox + g.x * u, y0 = oy + g.y * u, k = Math.min(to.width / (g.w * u), to.height / (g.h * u)) * .92;
+      const x1 = to.left + (to.width - g.w * u * k) / 2, y1 = to.top + (to.height - g.h * u * k) / 2;
+      const mid = (a, b, t) => a + (b - a) * t, cx = g.w * u / 2, cy = g.h * u / 2;
+      const tf = (x, y, sc, r) => `translate(${x}px, ${y}px) translate(${cx * sc}px, ${cy * sc}px) rotate(${r}deg) translate(${-cx * sc}px, ${-cy * sc}px) scale(${sc})`;
+      piece.animate([
+        { transform: tf(x0, y0, 1, 0), opacity: 1 },
+        { transform: tf(mid(x0, x1, .55), mid(y0, y1, .5), mid(1, k, .6), g.turn), opacity: 1, offset: .46 },
+        { transform: tf(x1, y1, k, 0), opacity: 1, offset: .72 },
+        { transform: tf(x1, y1, k, 0), opacity: 0 }],
+        { duration: D, easing: "cubic-bezier(.45, 0, .25, 1)", fill: "forwards" }).finished.then(() => piece.remove());   // leaves a touch before the card does
+      // the render shows through as the drawing lets go
+      hero.animate([{ opacity: 0 }, { opacity: 0, offset: .6 }, { opacity: 1 }], { duration: D, easing: "ease-in-out", fill: "forwards" });
+    });
+  }
   function openWork(card) {
     if (workOpen || workBusy) return;
     workBusy = true; workOpen = true; workCard = card; savedY = Math.max(0, scrollY - ledeH());
@@ -903,7 +979,7 @@
       cards.forEach(el => { if (el !== card) el.animate(
         [{ opacity: 1 }, { opacity: 0 }], { duration: D * .6, easing: "ease-in", fill: "forwards" }); });
       grid.animate([{ transform: "scale(1)" }, { transform: "scale(1.04)" }], { duration: D, easing: EASE_Z, fill: "forwards" });
-      z.animate([{ ...box(r0), borderRadius: getComputedStyle(card).borderRadius }, { ...box(r1) }], { duration: D, easing: EASE_Z, fill: "forwards" });
+      const zoomA = z.animate([{ ...box(r0), borderRadius: getComputedStyle(card).borderRadius }, { ...box(r1) }], { duration: D, easing: EASE_Z, fill: "forwards" });
       // a project with its own page: that page is already laid out inside the expanding card, held
       // still where it will sit, so the card opens like a window onto it as the sketch fades away
       const tpl = document.getElementById("work-" + slugOf(card));
@@ -921,6 +997,7 @@
         z.animate([{ backgroundColor: bg }, { backgroundColor: getComputedStyle(body).backgroundColor }], { duration: D * .5, easing: "ease-out", fill: "forwards" });
         clone.animate([{ transform: "scale(1)", opacity: 1 }, { transform: "scale(1.12)", opacity: 0, offset: .4 }, { transform: "scale(1.35)", opacity: 0 }],
                       { duration: D, easing: "ease-out", fill: "forwards" });
+        if (!reduce && innerWidth >= 720) heroHandoff(card, clone, pv, r1, D);   // desktop: renders sit side by side
       } else
         clone.animate([{ transform: "scale(1)", opacity: 1 }, { transform: "scale(1.35)", opacity: 0 }], { duration: D, easing: "cubic-bezier(.5, 0, .9, .5)", fill: "forwards" });
       tweenWork(1, D);
@@ -929,7 +1006,7 @@
         flapToBack();
       } else morphToggle(true);
       body.classList.add("is-work");
-      setTimeout(() => {
+      zoomA.finished.catch(() => {}).then(() => setTimeout(() => {   // swap once the zoom has landed
         sheet.style.setProperty("--sheet-bg", bg); sheet.style.setProperty("--sheet-ink", ink);
         const alt = card.querySelector(`.face--front .panel--${targetPanel} .cover-sketch`)?.alt || "";
         sheetTitle.textContent = alt.split(",")[0] + " — project page";
@@ -941,7 +1018,7 @@
         cards.forEach(el => el.getAnimations().forEach(a => { if (a.effect && a.effect.getKeyframes().some(k => "opacity" in k)) a.cancel(); }));
         card.style.visibility = ""; press?.cancel();
         requestAnimationFrame(() => { z.remove(); workBusy = false; });
-      }, D + 20);
+      }, 20));
     });
   }
   function goBack() {
@@ -1268,11 +1345,123 @@
         .finished.then(() => { img.style.visibility = ""; box.remove(); });
     }, { once: true });
   }
+  // ---------- 5c. 404 ----------
+  // Any address the site doesn't have opens this in place of the grid, like a work page: the
+  // title card and section card stay, the section card is the way back (to Physical), and the
+  // page holds Simon's 404 and a small game: a doodled UFO dodging the cover sketches.
+  let errStop = null, errOpen = false;
+  function openError() {
+    if (workOpen && workCard) { route.quiet = true; goBack(); setTimeout(openError, 700); return; }
+    if (errOpen) return;
+    errOpen = true;
+    if (!ledeDone) { ledeDone = true; stopTease(); body.classList.add("lede-off"); }
+    if (mode !== 0) setModeNow(0);                                   // the section card reads Physical
+    unmountProject();
+    const frag = document.getElementById("error-404").content.cloneNode(true);
+    sheet.classList.add("has-project"); sheet.appendChild(frag);
+    sheetTitle.textContent = "Page not found";
+    grid.hidden = true; page.hidden = false; body.classList.add("is-404");
+    scrollTo({ top: 0, behavior: "instant" }); collapse();
+    const err = sheet.querySelector(".err");
+    const fit = () => { const gap = parseFloat(getComputedStyle(root).getPropertyValue("--card-gap")) || 12;
+      err.style.setProperty("--err-h", Math.max(440, innerHeight - err.getBoundingClientRect().top - gap) + "px"); };
+    requestAnimationFrame(fit);
+    errStop = ufoGame(err, fit);
+    if (!reduce) err.animate([{ opacity: 0, transform: "translateY(12px)" }, { opacity: 1, transform: "none" }], { duration: 420, easing: "cubic-bezier(.2, .8, .2, 1)" });
+  }
+  // leaving the 404 (the section card, the title, or a link): the grid comes back in its place
+  function closeError() {
+    if (!errOpen) return;
+    errOpen = false;
+    page.hidden = true; grid.hidden = false; body.classList.remove("is-404");
+    unmountProject(); active = -1; measure(); layoutGrid(false);
+    scrollTo({ top: 0, behavior: "instant" }); collapse();
+    if (!reduce) grid.animate([{ opacity: 0, transform: "translateY(12px)" }, { opacity: 1, transform: "none" }], { duration: 460, easing: "cubic-bezier(.2, .8, .2, 1)" });
+    queueLit();
+  }
+  function ufoGame(err, fit) {
+    const cv = err.querySelector(".err-game"), ctx = cv.getContext("2d"), big = err.querySelector(".err-404 img");
+    const bigF = [...err.querySelectorAll("[data-big]")].map(i => i.src), ufoF = [...err.querySelectorAll("[data-ufo]")];
+    const note = err.querySelector(".err-note img"), noteF = [...err.querySelectorAll("[data-note]")].map(i => i.src);
+    const COVERS = [...err.querySelectorAll("[data-ob]")];
+    const INK = "#1b1b1b", RED = "#c8102e", small = () => innerWidth < 720;
+    let W = 0, H = 0, tick = 0, alive = true;
+    const size = () => { fit(); const d = Math.min(2, devicePixelRatio || 1); W = err.clientWidth; H = err.clientHeight; cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0); };
+    addEventListener("resize", size); size();
+    // the stuttery boil: three redrawn frames of the 404 and the UFO, each nudged a little
+    const jit = (k, a) => { const x = Math.sin((tick + 1) * 91.7 + k * 12.3) * 43758.5; return (x - Math.floor(x) - .5) * 2 * a; };
+    const boilT = setInterval(() => { tick++; big.src = bigF[tick % 3];
+      big.style.transform = reduce ? "" : `translate(${jit(1, 1.2)}px, ${jit(2, 1.2)}px) rotate(${jit(3, .7)}deg)`;
+      note.src = noteF[(tick + 1) % 3]; note.style.transform = reduce ? "" : `translate(${jit(4, .6)}px, ${jit(5, .6)}px)`; }, reduce ? 1e9 : 120);
+    const U = { x: 0, v: 0, w: 0, h: 0 };
+    let obs = [], state = "ready", t = 0, spawnIn = 0, best = 0, crash = null, keys = {}, drag = null, last = 0;
+    const place = () => { U.w = small() ? 74 : 96; U.h = U.w * 257 / 240; if (!U.x) U.x = W / 2; };
+    place();
+    const uY = () => H - U.h * .5 - (small() ? 26 : 34);
+    const go = () => { if (state !== "run") { obs = []; t = 0; spawnIn = 400; state = "run"; crash = null; U.v = 0; } };
+    const kd = e => { if (["ArrowLeft", "ArrowRight", "KeyA", "KeyD"].includes(e.code)) { e.preventDefault(); keys[e.code] = 1; go(); }
+                      else if (e.code === "Space" && state !== "run") { e.preventDefault(); go(); } };
+    const ku = e => { keys[e.code] = 0; };
+    addEventListener("keydown", kd); addEventListener("keyup", ku);
+    // phones: drag a finger across the card and the UFO follows sideways
+    cv.addEventListener("pointerdown", e => { drag = { x: e.clientX, ux: U.x }; cv.setPointerCapture(e.pointerId); go(); });
+    cv.addEventListener("pointermove", e => { if (!drag) return; const nx = drag.ux + (e.clientX - drag.x) * 1.15; U.v = nx - U.x; U.x = nx; });
+    cv.addEventListener("pointerup", () => { drag = null; }); cv.addEventListener("pointercancel", () => { drag = null; });
+    function spawn() {
+      const im = COVERS[Math.floor(Math.random() * COVERS.length)];
+      const s = ((small() ? 34 : 42) + Math.random() * (small() ? 18 : 24)) * 1.3;   // the sketches, a little bigger than icons
+      const lvl = Math.min(1, t / 60000);                              // busier over the first minute
+      obs.push({ im, s, x: 30 + Math.random() * (W - 60), y: -s, vy: (1.8 + Math.random() * 1.6) * (1 + lvl * 1.3) * (H / 700 + .35),
+                 vx: (Math.random() - .5) * .5, a: Math.random() * 6.28, va: (Math.random() < .5 ? -1 : 1) * (.6 + Math.random() * 2.6) });
+      spawnIn = (900 - lvl * 560) * (.6 + Math.random() * .8);
+    }
+    const hits = o => { const rx = U.w * .46 + o.s * .34, ry = U.h * .3 + o.s * .34, dx = (o.x - U.x) / rx, dy = (o.y - uY()) / ry; return dx * dx + dy * dy < 1; };
+    const ink = (pts, w, col, k) => { ctx.beginPath(); pts.forEach(([x, y], i) => { const X = x + jit(i + k, 1.3), Y = y + jit(i + k + 40, 1.3); i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); });
+      ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = ctx.lineJoin = "round"; ctx.stroke(); };
+    const label = (txt, x, y, sz, col, al = "center") => { ctx.font = `600 ${sz}px Inter, sans-serif`; ctx.fillStyle = col; ctx.textAlign = al; ctx.fillText(txt, x, y); };
+    function frame(now) {
+      if (!alive) return;
+      requestAnimationFrame(frame);
+      const dt = Math.min(40, now - (last || now)); last = now; const k = dt / 16.67;
+      if (state === "run") {
+        t += dt;
+        if (window.__ufoBot) window.__ufoBot(obs, U, uY(), W, keys, t);
+        const dir = (keys.ArrowRight || keys.KeyD ? 1 : 0) - (keys.ArrowLeft || keys.KeyA ? 1 : 0);
+        if (!drag) { U.v += dir * 1.15 * k; U.v *= Math.pow(dir ? .9 : .82, k); U.x += U.v * k; }
+        if ((spawnIn -= dt) <= 0) spawn();
+        obs.forEach(o => { o.y += o.vy * k; o.x += o.vx * k; o.a += o.va * dt / 1000; });
+        obs = obs.filter(o => o.y < H + o.s);
+        if (obs.find(hits)) { state = "over"; crash = { x: U.x, y: uY() }; best = Math.max(best, Math.floor(t / 100)); }
+      } else if (!drag) { U.v *= .85; U.x += U.v; }
+      U.x = Math.max(U.w / 2 + 8, Math.min(W - U.w / 2 - 8, U.x));
+      ctx.clearRect(0, 0, W, H);
+      obs.forEach((o, i) => {                                       // spinning sketches with a few comet streaks
+        if (state === "run") for (let q = 0; q < 3; q++) { const sx = o.x + (q - 1) * o.s * .22, len = o.vy * (5 + q * 2);
+          ctx.globalAlpha = .28; ink([[sx, o.y - o.s * .55 - len], [sx, o.y - o.s * .55 - 4]], 1.6, INK, i * 7 + q); ctx.globalAlpha = 1; }
+        ctx.save(); ctx.translate(o.x, o.y); ctx.rotate(o.a);
+        const r = (o.im.naturalWidth || 1) / (o.im.naturalHeight || 1), w = r >= 1 ? o.s : o.s * r, h = r >= 1 ? o.s / r : o.s;
+        if (o.im.complete) ctx.drawImage(o.im, -w / 2, -h / 2, w, h);
+        ctx.restore();
+      });
+      const f = ufoF[tick % 3];
+      ctx.save(); ctx.translate(U.x, uY()); ctx.rotate(Math.max(-.22, Math.min(.22, U.v * .028)));
+      if (f.complete) ctx.drawImage(f, -U.w / 2, -U.h / 2, U.w, U.h);
+      ctx.restore();
+      if (crash) { const p = []; for (let i = 0; i < 10; i++) p.push([crash.x - U.w * .55 + (i % 2) * U.w * 1.1, crash.y - U.h * .45 + i * U.h * .1]); ink(p, 3.2, RED, 300); }
+      label(String(Math.floor(t / 100)).padStart(4, "0"), W - 22, 34, 15, INK, "right");
+      if (best) label(`best ${best}`, W - 22, 54, 12, "#8a8a8a", "right");
+      if (state === "ready") label(small() ? "drag to fly" : "← → to fly", W / 2, H - (small() ? 12 : 14), 13, "#7a7a7a");
+      if (state === "over") label(`scribbled out · ${small() ? "tap" : "press ← or →"} to fly again`, W / 2, H * .6, 15, INK);
+    }
+    requestAnimationFrame(frame);
+    return () => { alive = false; clearInterval(boilT); removeEventListener("resize", size); removeEventListener("keydown", kd); removeEventListener("keyup", ku); };
+  }
   function unmountProject() {
     finalsTimers.forEach(f => f()); finalsTimers = [];
     document.querySelectorAll(".pj-lightbox").forEach(b => b.remove());
     sheet.querySelectorAll(".pj video").forEach(v => v.pause());
     sheet.querySelector(".pj")?.remove();
+    errStop?.(); errStop = null; sheet.querySelector(".err")?.remove();
     sheet.classList.remove("has-project");
     toTop.classList.remove("is-on"); placeCurrent = null; nwFull = false;
   }
@@ -1386,9 +1575,13 @@
     setPageMode(m); renderFlap(m); resetMaps(); active = -1; layoutGrid(false); queueLit();
   }
   function follow(path, initial) {
-    const [side, slug] = path.split("/").filter(Boolean);
+    const parts = path.split("/").filter(Boolean), [side, slug] = parts;
+    if (!parts.length || (parts.length === 1 && parts[0] === "index.html")) { closeError(); if (workOpen) { route.quiet = true; goBack(); } return; }
     const m = MODES.findIndex(x => x.key === side);
-    if (m < 0) { if (workOpen) { route.quiet = true; goBack(); } return; }
+    // an address the site doesn't have: a side that isn't one, a work that isn't on it, or more after it
+    const known = m >= 0 && parts.length <= 2 && (!slug || cards.some(el => el.querySelector(`.face--front .panel--${MODES[m].panel} .cover-sketch[data-slug="${slug}"]`)));
+    if (!known) { if (!ledeDone) { lockLede(false); openTo(1); } openError(); route.go(path, false); return; }   // the address stays as typed
+    closeError();
     if (initial && m !== mode) setModeNow(m);
     if (!ledeDone) { lockLede(false); openTo(1); }                     // a link skips the note and lands on the grid
     const card = slug && cards.find(el => el.querySelector(`.face--front .panel--${MODES[m].panel} .cover-sketch[data-slug="${slug}"]`));
