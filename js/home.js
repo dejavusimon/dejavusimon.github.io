@@ -661,8 +661,9 @@
     flap.classList.toggle("is-backwork", err);
     // the 404's card is a stack of all three sides: lifting it fans out Physical (black, on top),
     // Digital (white) and Frames (colour) beneath, so it reads as "back to all the work"
-    const layers = err ? `<span class="flap-leaf is-layer" style="--k:.26"><span class="flap-half flap-top leaf-front ${k(2)}"></span></span>
-      <span class="flap-leaf is-layer" style="--k:.62"><span class="flap-half flap-top leaf-front ${k(1)}"></span></span>` : "";
+    const back0 = `<span class="flap-half flap-bottom leaf-back ${k(0)}">${face(MODES[0])}</span>`;
+    const layers = err ? `<span class="flap-leaf is-layer" style="--k:.26"><span class="flap-half flap-top leaf-front ${k(2)}"></span>${back0}</span>
+      <span class="flap-leaf is-layer" style="--k:.62"><span class="flap-half flap-top leaf-front ${k(1)}"></span>${back0}</span>` : "";
     flap.innerHTML = `
       <span class="flap-half flap-top ${kn}">${face(fn)}</span>
       <span class="flap-half flap-bottom ${kc}">${face(fc)}</span>${layers}
@@ -1427,17 +1428,30 @@
   // show Physical, while the 404 hands the page back to the Physical grid
   function backToWork() {
     if (flipping) return;
+    const fa0 = faNow();                                            // read the lift before the hint lets go of it
     flipping = true; stopHint();
-    const fa0 = faNow(); renderFlap(0, 1);                           // Back to work over Physical
+    flap.style.setProperty("--fa", fa0);                            // hold the pose: no snap back to flat
+    renderFlap(0, 1);                                               // Back to work over Physical
     route.go("/" + MODES[0].key, true);
-    const land = () => { flipping = false; flap.classList.remove("is-3d"); flap.style.removeProperty("--fa"); closeError(); };
+    const land = () => { flap.getAnimations().forEach(x => x.cancel()); flipping = false; flap.classList.remove("is-3d"); flap.style.removeProperty("--fa"); closeError(); };
     if (reduce) return land();
     flap.classList.add("is-3d");
-    flap.animate([{ "--fa": fa0 }, { "--fa": 180 }], { duration: 640 * (1 - fa0 / 300), easing: "cubic-bezier(.5, 0, .75, .3)" }).finished
-      .then(() => flap.animate([{ "--fa": 180 }, { "--fa": 166 }, { "--fa": 180 }, { "--fa": 176 }, { "--fa": 180 }], { duration: 360, easing: "ease-out" }).finished)
-      .then(land);
+    // riffling through the stack: Physical (black) folds down first, then Digital (white), then
+    // Frames (colour), each a beat after the last and each showing Physical's lower half as it
+    // lands, until Physical is all that's left; the last one settles with a small bounce
+    const [lf, lw] = [...flap.querySelectorAll(".flap-leaf.is-layer")], main = flap.querySelector(".flap-leaf:not(.is-layer)");
+    const D = 560, ease = "cubic-bezier(.55, 0, .7, .4)";
+    const fold = (el, from, delay, last) => el.animate(
+      last ? [{ transform: `rotateX(${-from}deg)` }, { transform: "rotateX(-180deg)", offset: .7 }, { transform: "rotateX(-168deg)", offset: .82 },
+              { transform: "rotateX(-180deg)", offset: .92 }, { transform: "rotateX(-177deg)", offset: .97 }, { transform: "rotateX(-180deg)" }]
+           : [{ transform: `rotateX(${-from}deg)` }, { transform: "rotateX(-180deg)" }],
+      { duration: last ? D * 1.45 : D * (1 - from / 260), delay, easing: last ? "cubic-bezier(.45, 0, .4, 1)" : ease, fill: "forwards" }).finished;
+    const a = flap.animate([{ "--fa": fa0 }, { "--fa": 180 }], { duration: D * (1 - fa0 / 260), easing: ease, fill: "forwards" }).finished;
+    const b = lw ? fold(lw, fa0 * .62, 150) : Promise.resolve();
+    const c = lf ? fold(lf, fa0 * .26, 300, true) : Promise.resolve();
+    Promise.all([a, b, c]).then(land);
     setTimeout(() => { if (errOpen) { const err = sheet.querySelector(".err");
-      err?.animate([{ opacity: 1 }, { opacity: 0, transform: "translateY(10px)" }], { duration: 260, easing: "ease-in", fill: "forwards" }); } }, 380);
+      err?.animate([{ opacity: 1 }, { opacity: 0, transform: "translateY(10px)" }], { duration: 300, easing: "ease-in", fill: "forwards" }); } }, 420);
   }
   // leaving the 404 (the section card, the title, or a link): the grid comes back in its place
   function closeError() {
