@@ -346,6 +346,7 @@
     placeLede();
     if (!m.h0) return;
     const d = m.h0 - m.hMin, L = ledeH();
+    if (errOpen) { apply(0); return; }                                // the 404 keeps the title and section cards fully open
     apply(clamp((scrollY - L) / d));
     clearTimeout(snapTimer);
     snapTimer = setTimeout(() => {
@@ -658,9 +659,13 @@
     const fc = err ? BACKWORK : MODES[cur], fn = err ? (next === cur ? BACKWORK : MODES[0]) : MODES[next];
     const kc = err ? k(0) : k(cur), kn = err ? k(0) : k(next);
     flap.classList.toggle("is-backwork", err);
+    // the 404's card is a stack of all three sides: lifting it fans out Physical (black, on top),
+    // Digital (white) and Frames (colour) beneath, so it reads as "back to all the work"
+    const layers = err ? `<span class="flap-leaf is-layer" style="--k:.26"><span class="flap-half flap-top leaf-front ${k(2)}"></span></span>
+      <span class="flap-leaf is-layer" style="--k:.62"><span class="flap-half flap-top leaf-front ${k(1)}"></span></span>` : "";
     flap.innerHTML = `
       <span class="flap-half flap-top ${kn}">${face(fn)}</span>
-      <span class="flap-half flap-bottom ${kc}">${face(fc)}</span>
+      <span class="flap-half flap-bottom ${kc}">${face(fc)}</span>${layers}
       <span class="flap-leaf">
         <span class="flap-half flap-top leaf-front ${kc}">${face(fc)}</span>
         <span class="flap-half flap-bottom leaf-back ${kn}">${face(fn)}</span>
@@ -770,7 +775,7 @@
     if (workOpen) return;                                            // the card is the back button: leave it still
     const ok = ledeDone && !flipping && !document.hidden;
     if (lifted || !ok) { if (lifted && !flipping) drop(); lifted = false; }
-    else { lift(34, 520); lifted = true; }
+    else { lift(errOpen ? 52 : 34, 520); lifted = true; }             // the 404's stack lifts higher so its layers show
   }
   hintTimer = setInterval(hintTick, 3000);
   function teaseStep() {
@@ -1413,7 +1418,9 @@
     const fit = () => { const gap = parseFloat(getComputedStyle(root).getPropertyValue("--card-gap")) || 12;
       err.style.setProperty("--err-h", Math.max(440, innerHeight - err.getBoundingClientRect().top - gap) + "px"); };
     requestAnimationFrame(fit);
+    const barRO = new ResizeObserver(() => requestAnimationFrame(fit)); barRO.observe(topbar);   // the intro opening/closing changes the room left
     errStop = ufoGame(err, fit);
+    const stopGame = errStop; errStop = () => { barRO.disconnect(); stopGame(); };
     if (!reduce) err.animate([{ opacity: 0, transform: "translateY(12px)" }, { opacity: 1, transform: "none" }], { duration: 420, easing: "cubic-bezier(.2, .8, .2, 1)" });
   }
   // the section card on the 404: it turns over like any flip, "Back to work" falling away to

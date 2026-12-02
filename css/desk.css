@@ -684,6 +684,11 @@ body.is-home:not(.lede-off) .flap, body.is-home:not(.lede-off) .hero-toggle { po
 .flap.is-backwork .flap-word { font-size: calc(var(--flap-fs, 14.4px) * var(--bw-k, 1)); }
 .flap.is-backwork .flap-label { max-width: calc(9em * (1 - var(--c, 0))); }
 
+.flap-leaf.is-layer { z-index: 1; transform: rotateX(calc(var(--fa) * var(--k) * -1deg)); }
+.flap-leaf.is-layer .flap-half::before { opacity: calc(min(var(--fa) * var(--k), 90) / 90 * .1); }
+body.is-404 .work-page, body.is-404 .board { padding-bottom: 0; }   
+.flap-leaf.is-layer .flap-half.fm-digital::after { display: none; }   
+
 /* project.css */
 
 
