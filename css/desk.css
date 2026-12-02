@@ -680,6 +680,10 @@ body.is-home:not(.lede-off) .flap, body.is-home:not(.lede-off) .hero-toggle { po
 .flap.is-back .flap-back { z-index: 10; }
 .flap.is-back > .flap-half, .flap.is-back .flap-leaf { visibility: hidden; }
 
+
+.flap.is-backwork .flap-word { font-size: calc(var(--flap-fs, 14.4px) * var(--bw-k, 1)); }
+.flap.is-backwork .flap-label { max-width: calc(9em * (1 - var(--c, 0))); }
+
 /* project.css */
 
 

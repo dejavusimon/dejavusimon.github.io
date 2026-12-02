@@ -561,3 +561,7 @@ body.is-home:not(.lede-off) .flap, body.is-home:not(.lede-off) .hero-toggle { po
    was raised (hint) or a flip was still landing when the work was opened ---- */
 .flap.is-back .flap-back { z-index: 10; }
 .flap.is-back > .flap-half, .flap.is-back .flap-leaf { visibility: hidden; }
+
+/* 404: the section card reads "Back to work", a little smaller so the longer words fit */
+.flap.is-backwork .flap-word { font-size: calc(var(--flap-fs, 16px) * var(--bw-k, 1)); }
+.flap.is-backwork .flap-label { max-width: calc(9em * (1 - var(--c, 0))); }

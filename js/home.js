@@ -130,7 +130,11 @@
         bar.appendChild(probe); perEm = Math.max(perEm, probe.scrollWidth / 100);
         bar.style.setProperty("--lw-" + mo.key, (probe.lastChild.getBoundingClientRect().width / 100).toFixed(3) + "em"); probe.remove();
       }
+      probe.innerHTML = `<span style="width:.8em;flex:none"></span><span>${BACKWORK.word}</span>`;
+      bar.appendChild(probe); const backEm = probe.scrollWidth / 100;
+      bar.style.setProperty("--lw-back", (probe.lastChild.getBoundingClientRect().width / 100).toFixed(3) + "em"); probe.remove();
       m.fsMax = Math.max(16, Math.min(56, (m.flapW - 2 * Math.max(10, pad * .6)) / perEm));
+      bar.style.setProperty("--bw-k", Math.min(1, perEm / backEm * .94).toFixed(3));   // "Back to work" is longer: sized to fit the card with a margin
       bar.style.setProperty("--flap-fs-max", m.fsMax.toFixed(2) + "px");
     }
     m.togS = clamp((cap * m.sMin) / 22, 0.45, 1);                  // back arrow ≈ logo height when collapsed
@@ -299,7 +303,7 @@
   // by its height and the scroll by the same amount, so nothing shifts and there is no way back up.
   // Locked when scrolling comes to rest past it, so a phone's momentum scroll isn't cut short.
   let ledeDone = false, ledeTimer, userOpened = false;
-  let teaseTimer = 0, rushing = false, poolTimer = 0;               // the note's teaser, and the quick run back to Physical (section 4)
+  let teaseTimer = 0, rushing = false, poolTimer = 0, errOpen = false;   // the note's teaser, the quick run back to Physical (section 4), the 404 showing (5c)
   function lockLede(home = true) {
     if (ledeDone || !lede) return;
     if (home && mode !== 0) rushHome();
@@ -631,6 +635,8 @@
   const ICON = {
     cube: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 2.8 20.5 7.5v9L12 21.2 3.5 16.5v-9Z"/><path d="M3.5 7.5 12 12.2l8.5-4.7M12 12.2v9"/></svg>',
     cursor: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 3.5 19 11l-6.2 1.6L9.6 18.8Z"/><path d="m12.8 12.6 4.6 6.4"/></svg>',
+    // the 404's way back: the work grid, drawn like the other three
+    grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg>',
     frame: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3.5 8V4.5h3.5M17 4.5h3.5V8M20.5 16v3.5H17M7 19.5H3.5V16"/><circle cx="12" cy="12" r="2.6"/></svg>',
   };
   const MODES = [
@@ -638,6 +644,7 @@
     { key: "digital", panel: "interfaces", word: "Digital", icon: ICON.cursor },
     { key: "frames", panel: "frames", word: "Frames", icon: ICON.frame },
   ];
+  const BACKWORK = { key: "back", word: "Back to work", icon: ICON.grid };   // the section card on the 404
   const flap = document.querySelector(".flap");
   const face = mo => `<span class="flap-content"><span class="flap-word" style="--lw:var(--lw-${mo.key})">${mo.icon}<span class="flap-label">${mo.word}</span></span></span>`;
   let mode = 0, flipping = false, targetPanel = "objects", backLayer = null;
@@ -645,12 +652,18 @@
     // each half wears its own side's colours (fm-physical / fm-digital / fm-frames), so the
     // falling leaf keeps the old side's look while the new one shows behind it
     const k = i => "fm-" + MODES[i].key;
+    // on the 404 the card reads "Back to work" (in Physical's colours); turning it shows Physical
+    // underneath, the side it goes back to
+    const err = errOpen;
+    const fc = err ? BACKWORK : MODES[cur], fn = err ? (next === cur ? BACKWORK : MODES[0]) : MODES[next];
+    const kc = err ? k(0) : k(cur), kn = err ? k(0) : k(next);
+    flap.classList.toggle("is-backwork", err);
     flap.innerHTML = `
-      <span class="flap-half flap-top ${k(next)}">${face(MODES[next])}</span>
-      <span class="flap-half flap-bottom ${k(cur)}">${face(MODES[cur])}</span>
+      <span class="flap-half flap-top ${kn}">${face(fn)}</span>
+      <span class="flap-half flap-bottom ${kc}">${face(fc)}</span>
       <span class="flap-leaf">
-        <span class="flap-half flap-top leaf-front ${k(cur)}">${face(MODES[cur])}</span>
-        <span class="flap-half flap-bottom leaf-back ${k(next)}">${face(MODES[next])}</span>
+        <span class="flap-half flap-top leaf-front ${kc}">${face(fc)}</span>
+        <span class="flap-half flap-bottom leaf-back ${kn}">${face(fn)}</span>
       </span>`;
     if (backLayer) flap.appendChild(backLayer);                     // a work page is open: keep its back button on top
   }
@@ -749,7 +762,7 @@
     const from = faNow(); hintAnim?.cancel();
     hintAnim = flap.animate([{ "--fa": from }, { "--fa": 0 }, { "--fa": 7 }, { "--fa": 0 }, { "--fa": 2 }, { "--fa": 0 }],
                             { duration: 640, easing: "ease-in" });
-    hintAnim.finished.then(() => { if (!flipping && !workOpen) { flap.classList.remove("is-3d"); renderFlap(mode); } }).catch(() => {});
+    hintAnim.finished.then(() => { if (!flipping && !workOpen) { flap.classList.remove("is-3d"); renderFlap(mode); } }).catch(() => {});   // (on the 404 this is Back to work again)
   }
   function stopHint() { hintAnim?.cancel(); hintAnim = null; }
   let lifted = false;
@@ -794,7 +807,7 @@
   flap.addEventListener("click", () => {
     if (!ledeDone) return;                                          // on the note the card only shows, it doesn't switch
     stopTease();
-    if (errOpen) { closeError(); requestAnimationFrame(() => flip()); return; }   // 404: on to the next side, grid back
+    if (errOpen) { backToWork(); return; }
     if (workOpen) { if (BACKFLAP) goBack(); } else flip();
   });
   flap.removeAttribute("aria-pressed");
@@ -929,6 +942,10 @@
     const ox = ir.left + (ir.width - 1000 * u) / 2, oy = ir.top + (ir.height - 1000 * u) / 2;
     const pr = pv.getBoundingClientRect(), pb = getComputedStyle(body).backgroundColor;
     clone.querySelectorAll("img").forEach(i => i.style.visibility = "hidden");     // the pieces carry the drawing now
+    // the page's words wait until the drawings have nearly landed, so nothing flies through text;
+    // everything below the first block waits with them
+    [...pv.querySelectorAll(".pj-head > :not(.pj-heroes)"), ...[...pv.querySelector(".pj")?.children || []].filter(el => !el.matches(".pj-head"))]
+      .forEach(el => el.animate([{ opacity: 0 }, { opacity: 0, offset: .74 }, { opacity: 1 }], { duration: D, easing: "ease-out", fill: "backwards" }));
     regions.forEach((g, i) => {
       const hero = heroes[i], hr = hero.getBoundingClientRect();
       const to = { left: r1.left + hr.left - pr.left, top: r1.top + hr.top - pr.top, width: hr.width, height: hr.height };
@@ -1377,13 +1394,15 @@
   // Any address the site doesn't have opens this in place of the grid, like a work page: the
   // title card and section card stay, the section card is the way back (to Physical), and the
   // page holds Simon's 404 and a small game: a doodled UFO dodging the cover sketches.
-  let errStop = null, errOpen = false;
+  let errStop = null;
   function openError() {
     if (workOpen && workCard) { route.quiet = true; goBack(); setTimeout(openError, 700); return; }
     if (errOpen) return;
     errOpen = true;
     if (!ledeDone) { ledeDone = true; stopTease(); body.classList.add("lede-off"); }
-    if (mode !== 0) setModeNow(0);                                   // the section card reads Physical
+    if (mode !== 0) setModeNow(0);                                   // the grid behind waits on Physical
+    stopHint(); lifted = false; flap.classList.remove("is-3d"); flap.style.removeProperty("--fa");
+    renderFlap(0); flap.setAttribute("aria-label", "Back to work");
     unmountProject();
     const frag = document.getElementById("error-404").content.cloneNode(true);
     sheet.classList.add("has-project"); sheet.appendChild(frag);
@@ -1397,10 +1416,27 @@
     errStop = ufoGame(err, fit);
     if (!reduce) err.animate([{ opacity: 0, transform: "translateY(12px)" }, { opacity: 1, transform: "none" }], { duration: 420, easing: "cubic-bezier(.2, .8, .2, 1)" });
   }
+  // the section card on the 404: it turns over like any flip, "Back to work" falling away to
+  // show Physical, while the 404 hands the page back to the Physical grid
+  function backToWork() {
+    if (flipping) return;
+    flipping = true; stopHint();
+    const fa0 = faNow(); renderFlap(0, 1);                           // Back to work over Physical
+    route.go("/" + MODES[0].key, true);
+    const land = () => { flipping = false; flap.classList.remove("is-3d"); flap.style.removeProperty("--fa"); closeError(); };
+    if (reduce) return land();
+    flap.classList.add("is-3d");
+    flap.animate([{ "--fa": fa0 }, { "--fa": 180 }], { duration: 640 * (1 - fa0 / 300), easing: "cubic-bezier(.5, 0, .75, .3)" }).finished
+      .then(() => flap.animate([{ "--fa": 180 }, { "--fa": 166 }, { "--fa": 180 }, { "--fa": 176 }, { "--fa": 180 }], { duration: 360, easing: "ease-out" }).finished)
+      .then(land);
+    setTimeout(() => { if (errOpen) { const err = sheet.querySelector(".err");
+      err?.animate([{ opacity: 1 }, { opacity: 0, transform: "translateY(10px)" }], { duration: 260, easing: "ease-in", fill: "forwards" }); } }, 380);
+  }
   // leaving the 404 (the section card, the title, or a link): the grid comes back in its place
   function closeError() {
     if (!errOpen) return;
     errOpen = false;
+    renderFlap(mode); flap.setAttribute("aria-label", `Showing ${MODES[mode].word.toLowerCase()}. Flip to show ${MODES[(mode + 1) % 3].word.toLowerCase()}`);
     page.hidden = true; grid.hidden = false; body.classList.remove("is-404");
     unmountProject(); active = -1; measure(); layoutGrid(false);
     scrollTo({ top: 0, behavior: "instant" }); collapse();
