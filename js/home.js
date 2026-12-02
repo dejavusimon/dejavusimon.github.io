@@ -293,14 +293,16 @@
   // by its height and the scroll by the same amount, so nothing shifts and there is no way back up.
   // Locked when scrolling comes to rest past it, so a phone's momentum scroll isn't cut short.
   let ledeDone = false, ledeTimer, userOpened = false;
-  function lockLede() {
+  let teaseTimer = 0, rushing = false;               // the note's teaser, and the quick run back to Physical (section 4)
+  function lockLede(home = true) {
     if (ledeDone || !lede) return;
+    if (home && mode !== 0) rushHome();
     const L = ledeH(); ledeDone = true;
     body.classList.add("lede-off");
     scrollTo({ top: Math.max(0, scrollY - L), behavior: "instant" });
     stopTease();
     collapse();
-    if (!workOpen) route.go("/" + MODES[mode].key, false);         // the grid has its own address
+    if (!workOpen && !rushing) route.go("/" + MODES[mode].key, false);   // the grid has its own address
   }
   // A finger still on the glass means the visitor is mid-gesture: never snap under it.
   let touching = false, lastY = scrollY, dir = 1;
@@ -314,6 +316,10 @@
     // arriving at the grid: the title card opens to the bio in step with the scroll through the
     // last part of the opening screen, so the page keeps moving one way (reverses if scrolled back)
     if (L && !userOpened && m.hOpen) openTo(clamp((scrollY - L * 0.35) / (L * 0.65)));
+    if (L && !ledeDone && !reduce) {
+      if (scrollY > L * 0.06) { if (mode !== 0 || teaseTimer) rushHome(); }
+      else if (scrollY <= 2 && !rushing) startTease();
+    }
     clearTimeout(ledeTimer);
     if (!L) return;
     ledeTimer = setTimeout(() => {
@@ -635,8 +641,12 @@
     body.classList.toggle("is-digital", i === 1);
     body.classList.toggle("is-frames", i === 2);
   }
-  function flip() {
+  // opts (the rush back to Physical on leaving the note): speed scales every duration;
+  // cards:false leaves the cards alone (they already turned to the end side on the first step);
+  // layout:false skips the re-layout of a passing side; bounce:false drops the settle wobble
+  function flip(opts = {}) {
     if (flipping) return;
+    const sp = opts.speed || 1, doCards = opts.cards !== false, doLayout = opts.layout !== false, doBounce = opts.bounce !== false;
     const fa0 = parseFloat(getComputedStyle(flap).getPropertyValue("--fa")) || 0;   // may already be lifted (hint)
     lifted = false;
     flipping = true;
@@ -646,16 +656,16 @@
     // cards: each one tips forward until it is edge-on, its side is swapped while it can't be
     // seen, and it tips back down. Only one face exists, so the old side can never show through.
     const P = "perspective(1400px) ";
-    targetPanel = MODES[next].panel;
-    cardOrder().forEach((el, k) => {
+    targetPanel = opts.cardPanel || MODES[next].panel;
+    if (doCards) cardOrder().forEach((el, k) => {
       const inner = el.querySelector(".work-card-inner"), front = el.querySelector(".face--front");
       if (reduce) { front.dataset.show = MODES[next].panel; return; }
       inner.animate([{ transform: P + "rotateX(0deg)" }, { transform: P + "rotateX(-90deg)" }],
-                    { duration: 340, delay: k * 55, easing: "cubic-bezier(.55, 0, .85, .35)", fill: "both" })
+                    { duration: 340 * sp, delay: k * 55 * sp, easing: "cubic-bezier(.55, 0, .85, .35)", fill: "both" })
         .finished.then(a => {
           front.dataset.show = targetPanel;                        // the latest choice, even mid-run
           inner.animate([{ transform: P + "rotateX(90deg)" }, { transform: P + "rotateX(0deg)" }],
-                        { duration: 440, easing: "cubic-bezier(.15, .65, .35, 1)" });
+                        { duration: 440 * sp, easing: "cubic-bezier(.15, .65, .35, 1)" });
           a.cancel();
         });
     });
@@ -663,17 +673,17 @@
     resetMaps();
     setTimeout(queueLit, 900);
     if (next === 2) active = -1;                                     // collapse any open card entering Frames
-    layoutGrid(true);
+    if (doLayout) layoutGrid(true);
     const label = `Showing ${MODES[next].word.toLowerCase()}. Flip to show ${MODES[(next + 1) % 3].word.toLowerCase()}`;
     const done = () => { mode = next; renderFlap(mode); flipping = false; flap.setAttribute("aria-label", label);
-                         if (ledeDone && !workOpen) route.go("/" + MODES[mode].key, !route.quiet); route.quiet = false; };
+                         if (ledeDone && !workOpen && !rushing) route.go("/" + MODES[mode].key, !route.quiet); route.quiet = false; };
     if (reduce) return done();
     // 3D: --fa is the top half's angle (0 flat, 90 standing out of the page, 180 folded down);
     // its shading and shadows in the CSS follow it. The card drops its corner clip while it moves.
     stopHint();
     flap.classList.add("is-3d");
-    flap.animate([{ "--fa": fa0 }, { "--fa": 180 }], { duration: 640 * (1 - fa0 / 300), easing: "cubic-bezier(.5, 0, .75, .3)" })
-      .finished.then(() => flap.animate([{ "--fa": 180 }, { "--fa": 166 }, { "--fa": 180 }, { "--fa": 176 }, { "--fa": 180 }],
+    flap.animate([{ "--fa": fa0 }, { "--fa": 180 }], { duration: 640 * sp * (1 - fa0 / 300), easing: sp < 1 ? "cubic-bezier(.45, 0, .7, .45)" : "cubic-bezier(.5, 0, .75, .3)" })
+      .finished.then(() => doBounce && flap.animate([{ "--fa": 180 }, { "--fa": 166 }, { "--fa": 180 }, { "--fa": 176 }, { "--fa": 180 }],
                                          { duration: 360, easing: "ease-out" }).finished)
       .then(() => { flap.classList.remove("is-3d"); done(); });
   }
@@ -688,7 +698,6 @@
   // Teaser: while the opening screen is up, the page flips through its three sides every 3 s,
   // exactly as if the card were tapped (backdrop, title card, ink, cards below). It stops once
   // the grid is reached or the card is used, and the page stays on whatever side is showing.
-  let teaseTimer = 0;
   // Hint at the grid: the top half lifts into the air (the next side waiting underneath), holds
   // for 3 s, settles flush for 3 s, and repeats, so the card reads as something to flip.
   let hintAnim = null, hintTimer = 0;
@@ -721,7 +730,32 @@
     flip();
   }
   function stopTease() { clearInterval(teaseTimer); teaseTimer = 0; }
-  if (lede && !reduce) teaseTimer = setInterval(teaseStep, 3000);
+  function startTease() { if (lede && !reduce && !ledeDone && !teaseTimer) teaseTimer = setInterval(teaseStep, 3000); }
+  // Heading for the grid: the work section always opens on Physical. The teaser stops, and if
+  // another side is showing the card runs quickly on through the remaining sides (Digital →
+  // Frames → Physical), the way it always turns. The cards turn once, straight to Physical, on
+  // the first step; the last step lands with the usual settle.
+  function rushHome() {
+    stopTease();
+    if (rushing) return;
+    rushing = true;
+    let first = true;
+    const step = () => {
+      if (workOpen) { rushing = false; return; }
+      if (flipping) { setTimeout(step, 40); return; }                // let a teaser turn already under way finish
+      if (mode === 0) {
+        rushing = false;
+        if (ledeDone && !workOpen) route.go("/" + MODES[0].key, false);
+        return;
+      }
+      const last = (mode + 1) % MODES.length === 0;
+      flip({ speed: .5, cards: first, cardPanel: MODES[0].panel, layout: last, bounce: last });
+      first = false;
+      setTimeout(step, 30);
+    };
+    step();
+  }
+  startTease();
   flap.addEventListener("click", () => {
     if (!ledeDone) return;                                          // on the note the card only shows, it doesn't switch
     stopTease();
@@ -1072,6 +1106,48 @@
       sb.animate([{ opacity: 1 }, { opacity: 1, offset: .5 }, { opacity: 0 }], { duration: D, easing: "ease-out", fill: "forwards" });
       return turn.finished.catch(() => {}).then(() => { still.remove(); leaf.remove(); });
     }
+    // Card flip (every width): the whole part card turns over on its own vertical centre line,
+    // like a playing card: the old part on its face, the new part on its back. It eases back a
+    // little as it turns (lifting off the page) and settles flat. Only the on-screen band is drawn.
+    function turnCard(fromEl, toEl, forward) {
+      const D = 900, slotTop = fromEl.offsetTop;
+      const W = fromEl.getBoundingClientRect().width;
+      pj.style.position = "relative";
+      const pjTop = pj.getBoundingClientRect().top + scrollY;
+      const vTop = scrollY - pjTop - slotTop - 60, vBot = vTop + innerHeight + 120;
+      const H = Math.max(fromEl.offsetHeight, toEl.offsetHeight), mid = Math.round((Math.max(0, vTop) + Math.min(H, vBot)) / 2);
+      const fromC = frozenClone(fromEl), toC = frozenClone(toEl);
+      const faceOf = clone => {
+        const box = document.createElement("div");
+        Object.assign(clone.style, { position: "absolute", top: 0, left: 0, width: W + "px", margin: 0 });
+        box.appendChild(clone);
+        Object.assign(box.style, { position: "absolute", inset: 0, overflow: "hidden", backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden",
+          clipPath: `inset(${Math.max(0, vTop)}px 0 calc(100% - ${vBot}px) 0 round 24px)` });
+        return box;
+      };
+      const card = document.createElement("div");
+      Object.assign(card.style, { position: "absolute", top: slotTop + "px", left: 0, width: W + "px", height: H + "px", margin: 0,
+        pointerEvents: "none", zIndex: 5, transformStyle: "preserve-3d", transformOrigin: `50% ${mid}px` });
+      const front = faceOf(fromC), back = faceOf(toC);
+      back.style.transform = "rotateY(180deg)";
+      const sf = document.createElement("div"), sb = document.createElement("div");
+      sf.className = sb.className = "pj-leaf-shade";
+      sf.style.background = sb.style.background = "rgba(0,0,0,.22)";
+      front.appendChild(sf); back.appendChild(sb);
+      card.append(front, back);
+      fromEl.hidden = true; toEl.hidden = false;
+      toEl.style.visibility = "hidden";                     // nothing shows behind the card while it is edge-on
+      pj.append(card);
+      const dir = forward ? -1 : 1, per = "perspective(2600px)";
+      const flipA = card.animate([
+        { transform: `${per} rotateY(0deg) scale(1)` },
+        { transform: `${per} rotateY(${dir * 90}deg) scale(.9)`, offset: .5 },
+        { transform: `${per} rotateY(${dir * 180}deg) scale(1)` }],
+        { duration: D, easing: "cubic-bezier(.6, .05, .35, 1)", fill: "forwards" });
+      sf.animate([{ opacity: 0 }, { opacity: 1 }], { duration: D / 2, easing: "ease-in", fill: "forwards" });
+      sb.animate([{ opacity: 1 }, { opacity: 1, offset: .5 }, { opacity: 0 }], { duration: D, easing: "ease-out", fill: "forwards" });
+      return flipA.finished.catch(() => {}).then(() => { toEl.style.visibility = ""; card.remove(); });
+    }
     const show = (part, scroll) => {
       const was = sw?.querySelector('[aria-pressed="true"]');
       const fromEl = pj.querySelector(".pj-part:not([hidden])"), toEl = pj.querySelector(`.pj-part[data-part="${part}"]`);
@@ -1080,9 +1156,26 @@
       const go = () => {
         if (!fromEl || fromEl === toEl || reduce || turning) { pj.querySelectorAll(".pj-part").forEach(el => { el.hidden = el.dataset.part !== part; }); return; }
         turning = true;
-        (innerWidth >= 720 ? turnSpread : turnPage)(fromEl, toEl, part !== "halo").then(() => { turning = false; requestAnimationFrame(onScrollTop); });
+        turnCard(fromEl, toEl, part !== "halo").then(() => { turning = false; requestAnimationFrame(onScrollTop); });
       };
-      if (scroll) { pj.querySelector(".pj-switch").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }); setTimeout(go, 550); }
+      if (scroll) {
+        // bring the Halo/Ribbon toggle into view just under the top bar, and turn the card only
+        // once the page has stopped moving (a long scroll back from the end takes longer)
+        const swEl = pj.querySelector(".pj-switch"), bar = document.querySelector(".topbar");
+        const barH = bar ? Math.max(0, bar.getBoundingClientRect().bottom) : 0;   // the top bar (back button) floats over the page
+        const y = Math.max(0, swEl.getBoundingClientRect().top + scrollY - barH - 12);
+        if (Math.abs(scrollY - y) < 2) go();
+        else {
+          scrollTo({ top: y, behavior: reduce ? "auto" : "smooth" });
+          let last = -1, still = 0, t0 = performance.now();
+          const wait = () => {
+            if (Math.abs(scrollY - last) < .5) still++; else still = 0;
+            last = scrollY;
+            if (still >= 4 || performance.now() - t0 > 2500) go(); else requestAnimationFrame(wait);
+          };
+          requestAnimationFrame(wait);
+        }
+      }
       else go();
       requestAnimationFrame(onScrollTop);
     };
@@ -1194,7 +1287,7 @@
     const m = MODES.findIndex(x => x.key === side);
     if (m < 0) { if (workOpen) { route.quiet = true; goBack(); } return; }
     if (initial && m !== mode) setModeNow(m);
-    if (!ledeDone) { lockLede(); openTo(1); }                     // a link skips the note and lands on the grid
+    if (!ledeDone) { lockLede(false); openTo(1); }                     // a link skips the note and lands on the grid
     const card = slug && cards.find(el => el.querySelector(`.face--front .panel--${MODES[m].panel} .cover-sketch[data-slug="${slug}"]`));
     let closing = false;                                            // leaving one work for another: open it once this one has closed
     if (workOpen && (!card || card !== workCard || m !== mode)) { route.quiet = true; goBack(); closing = true; }
