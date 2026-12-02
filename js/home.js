@@ -1216,9 +1216,24 @@
         strip.scrollTo({ left: imgs[next].offsetLeft - imgs[0].offsetLeft, behavior: "smooth" });
       };
       timer = setTimeout(step, 1000); finalsTimers.push(() => clearTimeout(timer));
-      imgs.forEach(img => img.addEventListener("click", () => { if (phone()) liftPhoto(img); }));
+    });
+    // phones: every photo on the page can be tapped to see it whole
+    pj.querySelectorAll("img").forEach(img => {
+      if (img.closest("button, a")) return;
+      img.classList.add("pj-liftable");
+      img.addEventListener("click", () => { if (phone()) liftPhoto(img); });
     });
   }
+  // while a photo is up the page underneath holds still: no scrolling by touch, wheel or keys;
+  // a tap on the black puts the photo back
+  const holdStill = e => { if (document.querySelector(".pj-lightbox")) e.preventDefault(); };
+  addEventListener("touchmove", holdStill, { passive: false });
+  addEventListener("wheel", holdStill, { passive: false });
+  addEventListener("keydown", e => {
+    if (!document.querySelector(".pj-lightbox")) return;
+    if (e.key === "Escape") document.querySelector(".pj-lightbox").click();
+    else if (["ArrowDown","ArrowUp","PageDown","PageUp"," ","End","Home"].includes(e.key)) e.preventDefault();
+  });
   function liftPhoto(img) {
     const r = img.getBoundingClientRect(), box = document.createElement("div"), big = img.cloneNode();
     box.className = "pj-lightbox"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", img.alt);
@@ -1226,12 +1241,20 @@
     const W = innerWidth - 24, H = Math.min(innerHeight - 48, W * nh / nw), w = H * nw / nh;   // the whole photo, as wide as fits
     const fx = (innerWidth - w) / 2, fy = (innerHeight - H) / 2;
     Object.assign(big.style, { width: w + "px", height: H + "px", objectFit: "cover" });
+    big.removeAttribute("class"); big.removeAttribute("loading");
     box.appendChild(big); document.body.appendChild(box);
     // from the cropped tile to the whole photo without stretching: one even scale, with the crop
     // drawn as an inset that opens up as it grows
-    const at = rr => { const k = Math.max(rr.width / w, rr.height / H), ix = (w - rr.width / k) / 2, iy = (H - rr.height / k) / 2;
-      return { t: `translate(${rr.left + rr.width / 2 - k * w / 2}px, ${rr.top + rr.height / 2 - k * H / 2}px) scale(${k})`,
-               c: `inset(${iy}px ${ix}px round ${12 / k}px)` }; };
+    const ics = getComputedStyle(img), contain = ics.objectFit === "contain", rad = parseFloat(ics.borderTopLeftRadius) || 0;
+    const [px, py] = (ics.objectPosition || "50% 50%").split(" ").map(v => v.endsWith("%") ? parseFloat(v) / 100 : .5);
+    const at = rr => {
+      if (contain) { const k = Math.min(rr.width / w, rr.height / H);
+        return { t: `translate(${rr.left + rr.width / 2 - k * w / 2}px, ${rr.top + rr.height / 2 - k * H / 2}px) scale(${k})`, c: "inset(0px 0px round 0px)" }; }
+      // cover: the photo at one even scale, positioned as object-position places it, with the crop as an inset
+      const k = Math.max(rr.width / w, rr.height / H), ex = w - rr.width / k, ey = H - rr.height / k;
+      const l = ex * px, t = ey * py;
+      return { t: `translate(${rr.left - l * k}px, ${rr.top - t * k}px) scale(${k})`,
+               c: `inset(${t}px ${ex - l}px ${ey - t}px ${l}px round ${rad / k}px)` }; };
     const from = at(r), to = { t: `translate(${fx}px, ${fy}px) scale(1)`, c: "inset(0px 0px round 12px)" };
     big.style.transform = to.t; big.style.clipPath = to.c; big.style.borderRadius = "0";
     big.animate([{ transform: from.t, clipPath: from.c }, { transform: to.t, clipPath: to.c }],
