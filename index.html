@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/home.css">
   <link rel="stylesheet" href="css/project.css">
+  <link rel="stylesheet" href="css/desk.css">
   <!-- no pinch/double-tap zoom on phones: iOS ignores user-scalable, so the gestures are blocked in script too -->
   <style>html { touch-action: pan-x pan-y; }</style>
   <script>
@@ -336,7 +337,7 @@
   <template id="work-halo-ribbon">
   <div class="pj">
     <header class="pj-card pj-head">
-      <div class="pj-heading" style="gap: 12px"><span class="pj-kicker">Tim Hortons × VISO</span><h1 class="pj-title">Halo &amp; Ribbon</h1>
+      <div class="pj-heading" style="gap: calc(12px * var(--z, 1))"><span class="pj-kicker">Tim Hortons × VISO</span><h1 class="pj-title">Halo &amp; Ribbon</h1>
         <p class="pj-lede">Two digital canvases for Tim Hortons: screens that are also the store's lighting. Halo became the standard fixture in more than 600 restaurants across Canada; Ribbon carried the same idea along the walls and ceilings of flagship stores.</p></div>
       <div class="pj-facts"><div><span>Client</span><span>Tim Hortons (RBI), via VISO Inc.</span></div><div><span>Role</span><span>Designer &amp; Development Lead</span></div><div><span>Timeline</span><span>Halo 2021–2023 · Ribbon 2022–2024</span></div><div><span>Reach</span><span>600+ stores · 3 flagship stores</span></div></div>
       <div class="pj-heroes"><img class="pj-media is-wide" src="assets/work/halo-ribbon/hero-halo.webp" alt="Halo, a suspended ring of LED screen showing Tim Hortons cups and a maple leaf, with a glowing light line underneath" loading="lazy" decoding="async"><img class="pj-media is-wide" src="assets/work/halo-ribbon/hero-ribbon.webp" alt="Ribbon, a band of LED screen showing a Pick up here sign running along the ceiling and turning down the wall as a light line" loading="lazy" decoding="async"></div>
@@ -351,7 +352,7 @@
         <div class="pj-stack"><span class="pj-label">Overview</span><h3 class="pj-h3">Screen and light in one</h3><p class="pj-body">Halo wraps a flexible LED screen around a curved black frame, so promotions can be seen from almost every side of the store. A soft glow from its underside lights the counter and the food below.</p></div>
         <video class="pj-media" src="assets/work/halo-ribbon/overview.mp4" aria-label="Video: Halo hanging in a Tim Hortons store, its screen playing content above the counter" autoplay muted loop playsinline controls preload="metadata" style="object-position: 66.6% 74.7%"></video>
       </div>
-      <div class="pj-stack-l" style="gap: 20px"><span class="pj-label">Highlights</span>
+      <div class="pj-stack-l" style="gap: calc(20px * var(--z, 1))"><span class="pj-label">Highlights</span>
         <div class="pj-stats" style="--n: 4"><div><b>600+</b><span>Restaurants across Canada</span></div><div><b>3 years</b><span>From first sketch to national rollout</span></div><div><b>3</b><span>Prototypes, tested in 2 stores</span></div><div><b>1</b><span>System reused for Ribbon</span></div></div>
       </div>
       <div class="pj-split is-rev">
@@ -365,7 +366,7 @@
         <div class="pj-steps"><div><i>01</i><b>Explore forms</b><span class="pj-small">Three shapes with the client: a full ring, a curved band, a flat panel.</span></div><div><i>02</i><b>Choose the screen</b><span class="pj-small">Three display types compared for quality, practicality and cost.</span></div><div><i>03</i><b>Prototype</b><span class="pj-small">Three working units built with suppliers, with demo content I made.</span></div><div><i>04</i><b>Test in stores</b><span class="pj-small">Hung in two restaurants; I ran the feedback loop with Tim Hortons.</span></div><div><i>05</i><b>Roll out</b><span class="pj-small">Deployed nationally, with an install guide and content manual.</span></div></div>
         <div class="pj-strip"><img class="pj-media is-wide is-contain" src="assets/work/halo-ribbon/ideation.webp" alt="Line drawings of the Halo form options: full rings, curved bands and straight bars" loading="lazy" decoding="async"><img class="pj-media is-wide" src="assets/work/halo-ribbon/proto-weld.webp" alt="A laser welder joining the aluminium frame of a Halo prototype, sparks flying" loading="lazy" decoding="async"><video class="pj-media is-wide" src="assets/work/halo-ribbon/final-demo.mp4" aria-label="Video: final Halo demo" autoplay muted loop playsinline controls preload="metadata" style="object-position: 56.3% 0%"></video></div>
       </div>
-      <div class="pj-stack-l" style="gap: 20px"><div class="pj-heading"><span class="pj-label">Iterations</span><h3 class="pj-h3">What the store tests changed</h3></div>
+      <div class="pj-stack-l" style="gap: calc(20px * var(--z, 1))"><div class="pj-heading"><span class="pj-label">Iterations</span><h3 class="pj-h3">What the store tests changed</h3></div>
         <div class="pj-table"><div><span>We found</span><span>So we</span></div><div><span>Video looked grainy and stuttered</span><span>Moved to a sharper, smoother screen</span></div><div><span>It felt too big in some stores</span><span>Made it smaller and rebalanced the proportions</span></div><div><span>Parts were failing from heat</span><span>Added internal fans to move heat out</span></div><div><span>Kitchen-facing screens added cost, not value</span><span>Removed them to save budget</span></div></div>
       </div>
       <div class="pj-stack-l"><div class="pj-heading"><span class="pj-label">Technical highlights</span><h3 class="pj-h3">What makes it work</h3></div>
@@ -391,12 +392,12 @@
         <div class="pj-stack"><span class="pj-label">Overview</span><h3 class="pj-h3">Media that moves through the store</h3><p class="pj-body">Ribbon is a screen for wayfinding and storytelling and a feature light at the same time. It's built from modules that link together, so it can follow any store's layout from ceiling to wall.</p></div>
         <video class="pj-media" src="assets/work/halo-ribbon/rb-overview.mp4" aria-label="Video: Ribbon running along the ceiling of a Tim Hortons flagship store" autoplay muted loop playsinline controls preload="metadata"></video>
       </div>
-      <div class="pj-stack-l" style="gap: 20px"><span class="pj-label">Highlights</span>
+      <div class="pj-stack-l" style="gap: calc(20px * var(--z, 1))"><span class="pj-label">Highlights</span>
         <div class="pj-stats" style="--n: 4"><div><b>3</b><span>Flagship stores in Canada</span></div><div><b>3 years</b><span>From sketch to install</span></div><div><b>3</b><span>Module types with modular lengths</span></div><div><b>0</b><span>VISO staff needed on site to install</span></div></div>
       </div>
       <div class="pj-split is-rev">
         <div class="pj-stack"><span class="pj-label">The brief</span><h3 class="pj-h3">A centrepiece for the busiest stores</h3><p class="pj-body">After Halo was approved, Tim Hortons asked for something more immersive for its flagship stores: a flowing shape that wraps guests in the brand. Every store is different, so it had to adapt to each one. I led the project.</p></div>
-        <img class="pj-media" src="assets/work/halo-ribbon/rb-concept.webp" alt="A Tim Hortons storefront at night in falling snow, its red script sign glowing" loading="lazy" decoding="async" style="object-position: 50% 100%; height: 355px">
+        <img class="pj-media" src="assets/work/halo-ribbon/rb-concept.webp" alt="A Tim Hortons storefront at night in falling snow, its red script sign glowing" loading="lazy" decoding="async" style="object-position: 50% 100%; height: calc(355px * var(--z, 1))">
       </div>
       <div class="pj-stack-l"><div class="pj-heading"><span class="pj-label">Goals</span><h3 class="pj-h3">From a product to a system</h3></div>
         <div class="pj-cards" style="--n: 5"><div><b>Wrap the space</b><span class="pj-small">Turn corners and carry content across ceiling and wall.</span></div><div><b>Fit any floor plan</b><span class="pj-small">No re-engineering and special install requirements for each new store.</span></div><div><b>Belong with Halo</b><span class="pj-small">Same light, similar design language, same architecture underneath.</span></div><div><b>Install without us</b><span class="pj-small">Simple enough for any contractor to put up.</span></div><div><b>Precision tolerance &amp; field adjustability</b><span class="pj-small">A millimetre-level fit, with room to adjust on site.</span></div></div>
@@ -421,7 +422,7 @@
     </div>
     <footer class="pj-foot">
       <small><span>Project carried out at VISO Inc. All intellectual property and technical drawings belong to VISO Inc. Sensitive proprietary data and identifiers have been redacted.</span><span>Digital content shown courtesy of Tim Hortons and belongs to Tim Hortons.</span></small>
-      <button class="pj-btn" type="button" data-next-work="viso">Next: Work at VISO <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+      <button class="pj-nextwork" type="button" data-next-work="viso"><span class="pj-nextwork-in"><span class="pj-nextwork-k">Next</span><span class="pj-nextwork-t">Work at VISO</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></button>
     </footer>
   </div>
   </template>

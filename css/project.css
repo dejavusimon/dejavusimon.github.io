@@ -144,14 +144,35 @@ video.pj-media { background: var(--pj-dark); }
 .pj-close > div:last-child { flex: 2 1 420px; }
 .pj-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px; padding: 8px 4px 0; }
 .pj-foot small { display: flex; flex-direction: column; gap: 4px; max-width: 720px; font-size: 12.5px; line-height: 1.5; color: #6b6b6b; }
-.pj-foot .pj-btn { border: 0; background: var(--surface); }
+.pj-foot { flex-direction: column; align-items: stretch; }
+/* next work: a dark card with continuous corners, like the section card at the top. It sits at
+   the right; reaching the very end of the page stretches it across the column (with a small
+   overshoot and settle, like the part switch), and it shrinks back when the page moves up */
+.pj-nextwork { align-self: flex-end; position: relative; height: 64px; min-width: 248px; padding: 0 22px; border: 0; cursor: pointer;
+               border-radius: var(--radius-card); background: var(--pj-dark, #1b1b1b); color: #fff; font: 700 18px/1 var(--font-display); }
+.pj-nextwork-in { display: flex; align-items: center; justify-content: space-between; gap: 18px; width: 100%; white-space: nowrap; }
+.pj-nextwork-k { font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.55); }
+.pj-nextwork-t { margin-left: auto; }
+.pj-nextwork svg { width: 18px; height: 18px; flex: none; transition: transform .3s ease; }
+.pj-nextwork:hover svg { transform: translateX(3px); }
+.pj-nextwork:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+@media (max-width: 719px) { .pj-nextwork { align-self: flex-start; } }   /* phones: grows from the left, clear of the back-to-top button */
+/* desktop: the note and the next-work card share one row; at the end of the page the card
+   stretches left across the rest of the row */
+@media (min-width: 720px) {
+  .pj-foot { flex-direction: row; flex-wrap: nowrap; align-items: center; }
+  .pj-foot small { flex: 0 1 720px; }
+  .pj-nextwork { align-self: center; margin-left: auto; flex: none; }
+}
 
 /* back to top: one button for every work page; shows over the last stretch of the page */
 .to-top { position: fixed; right: 24px; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); z-index: 40; width: 52px; height: 52px; border-radius: 999px;
           border: 0; background: var(--pj-dark, #1f1f1f); color: #fff; display: grid; place-items: center; cursor: pointer;
-          box-shadow: 0 6px 20px rgba(0,0,0,.18); opacity: 0; transform: translateY(12px); pointer-events: none;
-          transition: opacity .3s ease, transform .3s ease; }
-.to-top.is-on { opacity: 1; transform: none; pointer-events: auto; }
+          box-shadow: 0 6px 20px rgba(0,0,0,.18); opacity: 0; transform: scale(.2); pointer-events: none;
+          transition: opacity .18s ease .06s, transform .26s cubic-bezier(.5, 0, .9, .4); }
+/* pops up out of the page: grows from a dot behind the content, overshoots and settles */
+.to-top.is-on { opacity: 1; transform: none; pointer-events: auto;
+                transition: opacity .14s ease, transform .52s cubic-bezier(.3, 1.65, .45, 1); }
 .to-top svg { width: 20px; height: 20px; }
 
 /* phones */

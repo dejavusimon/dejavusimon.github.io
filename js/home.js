@@ -6,6 +6,7 @@
    3. Grid: 12 equal cards (3 × 4); hovering one grows it to 2 × 2 and the others reflow. */
 (() => {
   const root = document.documentElement, body = document.body;
+  const ZS = () => parseFloat(getComputedStyle(root).getPropertyValue("--z")) || 1;   // 0.9 on desktop: the site is laid out at 90% there (css/desk.css)
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const V2 = root.dataset.variant === "v2";                        // prototype: toggle card on the left
   const V3 = root.dataset.variant === "v3";                        // prototype: V1 layout, toggle card sweeps left
@@ -222,7 +223,7 @@
     // phones: the section card splits icon / word across its halves only while the title card is open
     bar.style.setProperty("--st", (m.ph ? ease(openE) * (1 - c) : 0).toFixed(4));
     bar.style.setProperty("--fh", lerp(m.h0, m.hMin, c).toFixed(2) + "px");
-    bar.style.setProperty("--flap-fs", Math.max(16, Math.min(.17 * lerp(m.h0, m.hMin, c), m.fsMax || 56, 56)).toFixed(2) + "px");
+    bar.style.setProperty("--flap-fs", Math.max(16 * ZS(), Math.min(.17 * lerp(m.h0, m.hMin, c), m.fsMax || 56 * ZS(), 56 * ZS())).toFixed(2) + "px");
     const fw = lerp(m.flapW, m.flapW / 2, ease(c));
     const E = ease(workE);
     if (E <= 0 && workE <= 0) {
@@ -991,6 +992,7 @@
     sheet.classList.add("has-project");
     sheet.appendChild(frag);
     const pj = sheet.querySelector(".pj");
+    pj.querySelectorAll(".pj-card, .pj-nextwork").forEach(el => window.__smooth?.(el));   // continuous corners, as everywhere else
     // the switch's dark thumb: stretches across to the new side first, then its far edge lets go
     // and it shrinks onto the new button with a small sideways bounce
     const sw = pj.querySelector(".pj-switch"), thumb = sw?.querySelector(".pj-switch-thumb");
@@ -1198,13 +1200,36 @@
     sheet.querySelectorAll(".pj video").forEach(v => v.pause());
     sheet.querySelector(".pj")?.remove();
     sheet.classList.remove("has-project");
-    toTop.classList.remove("is-on"); placeCurrent = null;
+    toTop.classList.remove("is-on"); placeCurrent = null; nwFull = false;
   }
   // back to top: every work page, over its last stretch
   function onScrollTop() {
     const room = document.documentElement.scrollHeight - innerHeight;   // shows from halfway down the page
     const on = workOpen && !page.hidden && room > 200 && scrollY >= room * .5;
     toTop.classList.toggle("is-on", on);
+    nextWorkFull(workOpen && !page.hidden && scrollY >= room - 4, scrollY < room - 60);
+  }
+  // the next-work card stretches across the column at the very end of the page, and draws
+  // back in once the page has moved up a little (the gap stops it flickering at the edge)
+  let nwFull = false;
+  function nextWorkFull(atEnd, away) {
+    const nb = sheet.querySelector(".pj-nextwork");
+    if (!nb || (atEnd ? nwFull : !(nwFull && away))) return;
+    nwFull = atEnd;
+    const foot = nb.parentElement, minW = 248 * ZS();
+    const fcs = getComputedStyle(foot), note = foot.querySelector("small");
+    let fullW = foot.clientWidth - parseFloat(fcs.paddingLeft) - parseFloat(fcs.paddingRight);
+    if (fcs.flexDirection === "row" && note) fullW -= note.offsetWidth + parseFloat(fcs.columnGap || 0);   // desktop: the rest of the row beside the note
+    const from = nb.offsetWidth;
+    nb.getAnimations().forEach(a => a.cancel());
+    const natural = () => { const keep = nb.style.width; nb.style.width = ""; const w = nb.offsetWidth; nb.style.width = keep; return w; };
+    const to = atEnd ? fullW : Math.max(minW, natural());
+    if (reduce) { nb.style.width = to + "px"; return; }
+    const o = 14 * Math.sign(to - from);
+    nb.getAnimations().forEach(a => a.cancel());
+    nb.animate([{ width: from + "px" }, { width: to + o + "px", offset: .62 }, { width: to - o * .35 + "px", offset: .82 }, { width: to + "px" }],
+               { duration: 680, easing: "cubic-bezier(.45, 0, .2, 1)" });
+    nb.style.width = to + "px";
   }
   addEventListener("scroll", onScrollTop, { passive: true });
   toTop.addEventListener("click", () => scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" }));
@@ -1225,7 +1250,7 @@
   // Smoothed rounded rectangles (the corner curve eases into the straight edge, like iOS), drawn
   // as a clip path for each card at its current size. Corner maths after Figma's corner
   // smoothing (radius r, smoothing s): the curve begins (1 + s)·r from the corner.
-  const SQ_R = 16, SQ_S = 0.6;
+  const SQ_R = 16 * ZS(), SQ_S = 0.6;   // desktop is laid out at 90% (css/desk.css)
   function squirclePath(w, h, r = SQ_R, s = SQ_S) {
     const maxP = Math.min(w, h) / 2;
     r = Math.min(r, maxP);
