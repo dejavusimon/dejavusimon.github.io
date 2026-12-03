@@ -94,6 +94,10 @@ body.is-docked .hero-name { visibility: visible; }
 /* 3D depth only while the cards are turning over: left on, Chrome stops drawing a card whose
    top has scrolled out of the window (the half-missing photo rows) */
 .work-grid.is-flipping .work-card { perspective: 1400px; }
+/* while a card turns over it drops its corner clip (as .flap.is-3d does) and sits above its
+   neighbours, so the near edge grows out of the screen instead of being sliced at the sides */
+.work-card.is-turning { clip-path: none !important; z-index: 2; }
+.work-card.is-turning .face { box-shadow: 0 24px 48px rgba(0,0,0,.35), 0 4px 10px rgba(0,0,0,.2); }
 /* at rest the cards are plain 2D: one face shown, no 3D layers for Chrome to cull */
 .work-grid:not(.is-flipping) .work-card-inner { transform-style: flat; }
 .work-grid:not(.is-flipping) .face { backface-visibility: visible; -webkit-backface-visibility: visible; }

@@ -242,6 +242,9 @@ body.is-docked .hero-name { visibility: visible; }
 
 .work-grid.is-flipping .work-card { perspective: 1260px; }
 
+.work-card.is-turning { clip-path: none !important; z-index: 2; }
+.work-card.is-turning .face { box-shadow: 0 21.6px 43.2px rgba(0,0,0,.35), 0 3.6px 9px rgba(0,0,0,.2); }
+
 .work-grid:not(.is-flipping) .work-card-inner { transform-style: flat; }
 .work-grid:not(.is-flipping) .face { backface-visibility: visible; -webkit-backface-visibility: visible; }
 .work-grid:not(.is-flipping) .face--back { visibility: hidden; }

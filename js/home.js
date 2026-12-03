@@ -704,17 +704,22 @@
     const leaf = flap.querySelector(".flap-leaf");
     // cards: each one tips forward until it is edge-on, its side is swapped while it can't be
     // seen, and it tips back down. Only one face exists, so the old side can never show through.
-    const P = "perspective(1400px) ";
+    // It also lifts toward the viewer (translateZ) and, while turning, loses its corner clip
+    // (.is-turning), so the near edge comes out of the screen rather than being cut off.
+    const P = "perspective(1400px) ", LIFT = 90, STAGGER = 90;
     targetPanel = opts.cardPanel || MODES[next].panel;
     if (doCards) cardOrder().forEach((el, k) => {
       const inner = el.querySelector(".work-card-inner"), front = el.querySelector(".face--front");
       if (reduce) { front.dataset.show = MODES[next].panel; return; }
-      inner.animate([{ transform: P + "rotateX(0deg)" }, { transform: P + "rotateX(-90deg)" }],
-                    { duration: 340 * sp, delay: k * 55 * sp, easing: "cubic-bezier(.55, 0, .85, .35)", fill: "both" })
+      const delay = k * STAGGER * sp;
+      setTimeout(() => el.classList.add("is-turning"), delay);
+      inner.animate([{ transform: P + "translateZ(0) rotateX(0deg)" }, { transform: P + `translateZ(${LIFT}px) rotateX(-90deg)` }],
+                    { duration: 340 * sp, delay, easing: "cubic-bezier(.55, 0, .85, .35)", fill: "both" })
         .finished.then(a => {
           front.dataset.show = targetPanel;                        // the latest choice, even mid-run
-          inner.animate([{ transform: P + "rotateX(90deg)" }, { transform: P + "rotateX(0deg)" }],
-                        { duration: 440 * sp, easing: "cubic-bezier(.15, .65, .35, 1)" });
+          inner.animate([{ transform: P + `translateZ(${LIFT}px) rotateX(90deg)` }, { transform: P + "translateZ(0) rotateX(0deg)" }],
+                        { duration: 440 * sp, easing: "cubic-bezier(.15, .65, .35, 1)" })
+            .finished.then(() => el.classList.remove("is-turning"));
           a.cancel();
         });
     });
