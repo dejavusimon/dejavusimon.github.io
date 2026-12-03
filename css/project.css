@@ -145,28 +145,44 @@ video.pj-media { background: var(--pj-dark); }
 .pj-close { display: flex; flex-wrap: wrap; gap: 40px; }
 .pj-close > div:first-child { flex: 1 1 280px; }
 .pj-close > div:last-child { flex: 2 1 420px; }
-.pj-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px; padding: 8px 4px 0; }
-.pj-foot small { display: flex; flex-direction: column; gap: 4px; max-width: 720px; font-size: 12.5px; line-height: 1.5; color: #6b6b6b; }
-.pj-foot { flex-direction: column; align-items: stretch; }
-/* next work: a dark card with continuous corners, like the section card at the top. It sits at
-   the right; reaching the very end of the page stretches it across the column (with a small
-   overshoot and settle, like the part switch), and it shrinks back when the page moves up */
-.pj-nextwork { align-self: flex-end; position: relative; height: 64px; min-width: 248px; padding: 0 22px; border: 0; cursor: pointer;
+.pj-foot { display: flex; flex-direction: column; align-items: stretch; gap: 16px; padding: 12px 4px 0; }
+/* the legal note: centred, one or two lines, above the buttons */
+.pj-legal { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 0; align-self: center; width: 100%; text-align: center; font-size: 12.5px; line-height: 1.5; color: #6b6b6b; }
+/* previous / next project: dark cards with continuous corners, previous on the left, next on the
+   right; at the very end of the page they stretch to share the row (see nextWorkFull) */
+.pj-nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.pj-nextwork { position: relative; height: 64px; min-width: 248px; padding: 0 22px; border: 0; cursor: pointer; flex: none;
                border-radius: var(--radius-card); background: var(--pj-dark, #1b1b1b); color: #fff; font: 700 18px/1 var(--font-display); }
+.pj-nextwork:not(.is-prev):only-child { margin-left: auto; }
 .pj-nextwork-in { display: flex; align-items: center; justify-content: space-between; gap: 18px; width: 100%; white-space: nowrap; }
 .pj-nextwork-k { font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.55); }
 .pj-nextwork-t { margin-left: auto; }
+/* previous: an arrow while shrunk, arrow and name (or "Previous" on phones) once stretched */
+.pj-nextwork.is-prev { min-width: 0; padding: 0; overflow: hidden; }
+.pj-nextwork.is-prev .pj-nextwork-in { justify-content: center; gap: 0; }
+.pj-prev-text { display: inline-flex; overflow: hidden; max-width: 0; opacity: 0; transition: max-width .45s cubic-bezier(.45, 0, .2, 1), opacity .25s ease, margin .45s ease; }
+.pj-nextwork.is-prev.is-wide .pj-prev-text { max-width: 14em; opacity: 1; margin-left: 10px; transition-delay: 0s, .2s, 0s; }
+.pj-prev-word { display: none; }
 .pj-nextwork svg { width: 18px; height: 18px; flex: none; transition: transform .3s ease; }
 .pj-nextwork:hover svg { transform: translateX(3px); }
+.pj-nextwork.is-prev:hover svg { transform: translateX(-3px); }
 .pj-nextwork:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
-@media (max-width: 719px) { .pj-nextwork { align-self: flex-start; } }   /* phones: grows from the left, clear of the back-to-top button */
-/* desktop: the note and the next-work card share one row; at the end of the page the card
-   stretches left across the rest of the row */
-@media (min-width: 720px) {
-  .pj-foot { flex-direction: row; flex-wrap: nowrap; align-items: center; }
-  .pj-foot small { flex: 0 1 720px; }
-  .pj-nextwork { align-self: center; margin-left: auto; flex: none; }
+@media (max-width: 719px) {   /* phones: one row, previous on the left, next on the right */
+  .pj-nav { gap: 10px; }
+  .pj-nextwork { min-width: 0; padding: 0 18px; }
+  .pj-nextwork:not(.is-prev) .pj-nextwork-k { display: none; }   /* the name alone, so it fits */
+  .pj-nextwork.is-prev .pj-nextwork-t { display: none; }
+  .pj-nextwork.is-prev .pj-prev-word { display: inline; }
+  .pj-nextwork:not(.is-prev):only-child { margin-left: auto; }
 }
+/* a work without its case study yet */
+.pj-soon { padding: 48px; display: flex; flex-direction: column; gap: 8px; }
+.pj-soon-title { margin: 0; font: 700 clamp(28px, 4vw, 44px)/1.1 var(--font-display); }
+.pj-soon p { margin: 0; color: #6b6b6b; }
+@media (max-width: 719px) { .pj-soon { padding: 28px; } }
+/* going work to work: the two pages move on this layer, under the top bar */
+.work-swap { position: fixed; inset: 0; z-index: calc(var(--z-nav) - 1); background: var(--canvas); overflow: hidden; pointer-events: none; }
+
 
 /* phones: tap a photo and it lifts out of the page, full width, over an 80% black */
 .pj-lightbox { position: fixed; inset: 0; z-index: 90; touch-action: none; overscroll-behavior: contain; background: rgba(0,0,0,0); transition: background-color .3s ease; cursor: zoom-out; }

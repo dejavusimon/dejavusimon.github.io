@@ -130,11 +130,12 @@
         bar.appendChild(probe); perEm = Math.max(perEm, probe.scrollWidth / 100);
         bar.style.setProperty("--lw-" + mo.key, (probe.lastChild.getBoundingClientRect().width / 100).toFixed(3) + "em"); probe.remove();
       }
-      probe.innerHTML = `<span style="width:.8em;flex:none"></span><span>${BACKWORK.word}</span>`;
+      probe.innerHTML = `<span style="width:.8em;flex:none"></span><span>Back to work</span>`;
       bar.appendChild(probe); const backEm = probe.scrollWidth / 100;
-      bar.style.setProperty("--lw-back", (probe.lastChild.getBoundingClientRect().width / 100).toFixed(3) + "em"); probe.remove();
+      bar.style.setProperty("--lw-back", (probe.lastChild.getBoundingClientRect().width / 100).toFixed(3) + "em");
       m.fsMax = Math.max(16, Math.min(56, (m.flapW - 2 * Math.max(10, pad * .6)) / perEm));
-      bar.style.setProperty("--bw-k", Math.min(1, perEm / backEm * .94).toFixed(3));   // "Back to work" is longer: sized to fit the card with a margin
+      m.backEm = backEm; m.backLw = probe.lastChild.getBoundingClientRect().width / 100; probe.remove();
+      m.flapAvail = m.flapW - 2 * Math.max(10, pad * .6);               // for "Back to work" (see apply)
       bar.style.setProperty("--flap-fs-max", m.fsMax.toFixed(2) + "px");
     }
     m.togS = clamp((cap * m.sMin) / 22, 0.45, 1);                  // back arrow ≈ logo height when collapsed
@@ -230,7 +231,12 @@
     // phones: the section card splits icon / word across its halves only while the title card is open
     bar.style.setProperty("--st", (m.ph ? ease(openE) * (1 - c) : 0).toFixed(4));
     bar.style.setProperty("--fh", lerp(m.h0, m.hMin, c).toFixed(2) + "px");
-    bar.style.setProperty("--flap-fs", Math.max(16 * ZS(), Math.min(.17 * lerp(m.h0, m.hMin, c), m.fsMax || 56 * ZS(), 56 * ZS())).toFixed(2) + "px");
+    const ffs = Math.max(16 * ZS(), Math.min(.17 * lerp(m.h0, m.hMin, c), m.fsMax || 56 * ZS(), 56 * ZS()));
+    bar.style.setProperty("--flap-fs", ffs.toFixed(2) + "px");
+    // "Back to work" (404): as large as the other sides, and always one line, so on a narrow card it
+    // eases down just enough to fit (in the phone split, the words have the card's width to themselves)
+    if (m.backEm) { const st = m.ph ? ease(openE) * (1 - c) : 0, need = lerp(m.backEm, m.backLw, st);
+      bar.style.setProperty("--bw-fs", Math.min(ffs, m.flapAvail / need).toFixed(2) + "px"); }
     const fw = lerp(m.flapW, m.flapW / 2, ease(c));
     const E = ease(workE);
     if (E <= 0 && workE <= 0) {
@@ -1081,7 +1087,16 @@
   function mountProject(slug) {
     unmountProject();
     const tpl = document.getElementById("work-" + slug);
-    if (!tpl) return;
+    if (!tpl) {                                                      // no case study yet: a short placeholder and the footer
+      const pj = document.createElement("div"); pj.className = "pj pj-soon-page";
+      pj.innerHTML = `<section class="pj-card pj-soon"><h1 class="pj-soon-title"></h1><p>Case study coming soon.</p></section>`;
+      pj.querySelector("h1").textContent = workName(slug);
+      pj.appendChild(workFoot(slug));
+      sheet.classList.add("has-project"); sheet.appendChild(pj);
+      pj.querySelectorAll(".pj-card, .pj-nextwork").forEach(el => window.__smooth?.(el));
+      requestAnimationFrame(onScrollTop);
+      return;
+    }
     const frag = tpl.content.cloneNode(true);
     frag.querySelectorAll("video[src^='data:']").forEach(v => {
       const src = v.getAttribute("src");
@@ -1093,7 +1108,9 @@
     sheet.classList.add("has-project");
     sheet.appendChild(frag);
     const pj = sheet.querySelector(".pj");
+    pj.appendChild(workFoot(slug));
     pj.querySelectorAll(".pj-card, .pj-nextwork").forEach(el => window.__smooth?.(el));
+    requestAnimationFrame(onScrollTop);
     watchVideos(pj);   // continuous corners, as everywhere else
     setupFinals(pj);
     // the switch's dark thumb: stretches across to the new side first, then its far edge lets go
@@ -1297,11 +1314,6 @@
       const b = e.target.closest("button"); if (!b) return;
       if (b.dataset.show) show(b.dataset.show, false);
       else if (b.dataset.go) show(b.dataset.go, true);
-      else if (b.dataset.nextWork) {
-        const next = cards.find(el => el.querySelector(`.cover-sketch[data-slug="${b.dataset.nextWork}"]`));
-        const side = next && MODES.find(mo => next.querySelector(`.panel--${mo.panel} .cover-sketch[data-slug="${b.dataset.nextWork}"]`));
-        if (side) { const path = `/${side.key}/${b.dataset.nextWork}`; route.go(path, true); follow(path, false); }
-      }
     });
   }
   // Final product shots on phones: the strip steps on by itself, holding about a second on each
@@ -1396,6 +1408,92 @@
     vids.forEach(v => vidIO.observe(v));
   }
   document.addEventListener("visibilitychange", () => { if (document.hidden) sheet.querySelectorAll(".pj video").forEach(v => v.pause()); });
+  // ---------- 5b2. Previous / next project ----------
+  // Every work page ends with its legal note (centred, one or two lines) and buttons to the
+  // previous and next work on the same side, in grid order. Going between works doesn't return
+  // to the grid: the page steps back to 80%, slides out as the next page (also at 80%) slides
+  // in from the side it's coming from, and the new page grows back to full size.
+  const LEGAL = {
+    "halo-ribbon": ["Project carried out at VISO Inc. All intellectual property and technical drawings belong to VISO Inc. Sensitive proprietary data and identifiers have been redacted.",
+                    "Digital content shown courtesy of Tim Hortons and belongs to Tim Hortons."],
+    "viso": ["Work carried out at VISO Inc. All intellectual property, product designs and technical drawings belong to VISO Inc. and its clients. Sensitive proprietary data and identifiers have been redacted.",
+             "Client names, trademarks and content shown belong to their respective owners and appear for portfolio purposes only."],
+  };
+  const sideWorks = () => cards.map(el => el.querySelector(`.face--front .panel--${MODES[mode].panel} .cover-sketch[data-slug]`)).filter(Boolean)
+    .map(i => ({ slug: i.dataset.slug, name: i.alt.split(",")[0] }));
+  const workName = slug => (cards.map(el => el.querySelector(`.cover-sketch[data-slug="${slug}"]`)).find(Boolean)?.alt || slug).split(",")[0];
+  const CHEVP = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+  function workFoot(slug) {
+    const list = sideWorks(), i = list.findIndex(w => w.slug === slug), prev = list[i - 1], next = list[i + 1];
+    const f = document.createElement("footer"); f.className = "pj-foot";
+    const legal = LEGAL[slug];
+    if (legal) { const p = document.createElement("p"); p.className = "pj-legal"; legal.forEach(t => { const sp = document.createElement("span"); sp.textContent = t; p.appendChild(sp); }); f.appendChild(p); }
+    const nav = document.createElement("nav"); nav.className = "pj-nav"; nav.setAttribute("aria-label", "More work");
+    const btn = (w, dir) => { const b = document.createElement("button"); b.type = "button"; b.className = "pj-nextwork" + (dir < 0 ? " is-prev" : "");
+      b.dataset.goWork = w.slug; b.dataset.dir = dir; b.setAttribute("aria-label", `${dir < 0 ? "Previous" : "Next"} project: ${w.name}`);
+      b.innerHTML = dir < 0
+        ? `<span class="pj-nextwork-in">${CHEVP("m15 18-6-6 6-6")}<span class="pj-prev-text"><span class="pj-nextwork-t"></span><span class="pj-prev-word">Previous</span></span></span>`
+        : `<span class="pj-nextwork-in"><span class="pj-nextwork-k">Next<span class="pj-k-long"> project</span></span><span class="pj-nextwork-t"></span>${CHEVP("m9 18 6-6-6-6")}</span>`;
+      b.querySelector(".pj-nextwork-t").textContent = w.name; return b; };
+    if (prev) nav.appendChild(btn(prev, -1));
+    if (next) nav.appendChild(btn(next, 1));
+    if (nav.children.length) f.appendChild(nav);
+    return f;
+  }
+  sheet.addEventListener("click", e => {
+    const b = e.target.closest("[data-go-work]"); if (b) swapWork(b.dataset.goWork, +b.dataset.dir || 1);
+  });
+  function swapWork(slug, dir) {
+    if (workBusy || !workOpen) return;
+    const side = MODES[mode];
+    const card = cards.find(el => el.querySelector(`.face--front .panel--${side.panel} .cover-sketch[data-slug="${slug}"]`));
+    if (!card) return;
+    if (reduce) { route.go(`/${side.key}/${slug}`, true); placeWork(card); scrollTo({ top: 0, behavior: "instant" }); collapse(); return; }
+    workBusy = true;
+    route.go(`/${side.key}/${slug}`, true);
+    const layer = document.createElement("div"); layer.className = "work-swap";
+    const seat = (el, r) => { Object.assign(el.style, { position: "absolute", left: r.left + "px", top: r.top + "px", width: r.width + "px", margin: 0,
+      transformOrigin: `${innerWidth / 2 - r.left}px ${innerHeight / 2 - r.top}px`, willChange: "transform" }); return el; };
+    const out = seat(frozenCopy(sheet), sheet.getBoundingClientRect());
+    layer.appendChild(out); body.appendChild(layer);
+    // the real page changes underneath, already back at its top
+    page.style.visibility = "hidden";
+    placeWork(card);
+    scrollTo({ top: 0, behavior: "instant" }); collapse();
+    const inc = seat(frozenCopy(sheet), sheet.getBoundingClientRect());
+    inc.querySelectorAll("img").forEach(i => { i.loading = "eager"; });
+    layer.appendChild(inc);
+    const X = innerWidth * 1.02 * dir, T = 1150, e = "cubic-bezier(.45, 0, .2, 1)";
+    out.animate([{ transform: "scale(1)", easing: e }, { transform: "scale(.8)", offset: .27, easing: e },
+                 { transform: `translateX(${-X}px) scale(.8)`, offset: .7 }, { transform: `translateX(${-X}px) scale(.8)` }], { duration: T, fill: "forwards" });
+    inc.animate([{ transform: `translateX(${X}px) scale(.8)` }, { transform: `translateX(${X}px) scale(.8)`, offset: .27, easing: e },
+                 { transform: "scale(.8)", offset: .7, easing: "cubic-bezier(.3, .9, .3, 1.02)" }, { transform: "scale(1)" }], { duration: T, fill: "forwards" })
+      .finished.then(() => { page.style.visibility = ""; layer.remove(); workBusy = false; requestAnimationFrame(() => placeCurrent?.()); });
+  }
+  function frozenCopy(el) {
+    // copied as markup with every <video> already swapped for a still image, so no second video
+    // element is ever made: on iPhones a copied video can take over the real one's picture,
+    // leaving the page's own player blank after a turn
+    const vids = el.querySelectorAll("video"), t = document.createElement("template");
+    t.innerHTML = el.outerHTML.replace(/<video\b[^>]*>[\s\S]*?<\/video>/g, '<img data-vstill alt="">');
+    const c = t.content.firstElementChild;
+    c.hidden = false;
+    c.querySelectorAll("[data-vstill]").forEach((im, i) => {   // a still of the current frame (an image survives being copied again; a canvas doesn't)
+      const o = vids[i]; if (!o) return;
+      const cv = document.createElement("canvas");
+      cv.width = o.videoWidth || 16; cv.height = o.videoHeight || 9;
+      try { if (o.readyState >= 2) { cv.getContext("2d").drawImage(o, 0, 0, cv.width, cv.height); im.src = cv.toDataURL("image/jpeg", .85); } } catch (e) {}
+      im.className = o.className; im.style.cssText = o.style.cssText; im.removeAttribute("data-vstill");
+    });
+    return c;
+  }
+  // put a work's page in the sheet (used when going work to work)
+  function placeWork(card) {
+    workCard = card;
+    const slug = slugOf(card);
+    sheetTitle.textContent = workName(slug) + " — project page";
+    mountProject(slug);
+  }
   // ---------- 5c. 404 ----------
   // Any address the site doesn't have opens this in place of the grid, like a work page: the
   // title card and section card stay, the section card is the way back (to Physical), and the
@@ -1498,7 +1596,7 @@
       const lvl = Math.min(1, t / 60000);                              // busier over the first minute
       obs.push({ im, s, x: 30 + Math.random() * (W - 60), y: -s, vy: (1.8 + Math.random() * 1.6) * (1 + lvl * 1.3) * (H / 700 + .35),
                  vx: (Math.random() - .5) * .5, a: Math.random() * 6.28, va: (Math.random() < .5 ? -1 : 1) * (.6 + Math.random() * 2.6) });
-      spawnIn = (900 - lvl * 560) * (.6 + Math.random() * .8);
+      spawnIn = (900 - lvl * 560) * (.6 + Math.random() * .8) / 1.1;   // ~10% more sketches than the first cut
     }
     const hits = o => { const rx = U.w * .46 + o.s * .34, ry = U.h * .3 + o.s * .34, dx = (o.x - U.x) / rx, dy = (o.y - uY()) / ry; return dx * dx + dy * dy < 1; };
     const ink = (pts, w, col, k) => { ctx.beginPath(); pts.forEach(([x, y], i) => { const X = x + jit(i + k, 1.3), Y = y + jit(i + k + 40, 1.3); i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); });
@@ -1553,31 +1651,51 @@
   // back to top: every work page, over its last stretch
   function onScrollTop() {
     const room = document.documentElement.scrollHeight - innerHeight;   // shows from halfway down the page
-    const on = workOpen && !page.hidden && room > 200 && scrollY >= room * .5;
+    const navTop = sheet.querySelector(".pj-nav")?.getBoundingClientRect().top ?? Infinity;
+    const on = workOpen && !page.hidden && room > 200 && scrollY >= room * .5 && !(phone() && navTop < innerHeight - 20);   // phones: out of the way of the footer buttons
     toTop.classList.toggle("is-on", on);
     nextWorkFull(workOpen && !page.hidden && scrollY >= room - 4, scrollY < room - 60);
   }
-  // the next-work card stretches across the column at the very end of the page, and draws
-  // back in once the page has moved up a little (the gap stops it flickering at the edge)
+  // the previous/next cards stretch to fill their row at the very end of the page (side by side on
+  // desktop, each across the column on phones), and draw back in once the page has moved up a little
   let nwFull = false;
+  // the previous card mirrors the section card's back button: as wide as it is when shrunk (just
+  // the arrow), and as wide as it is when expanded (arrow and name) once the end is reached
+  const backW = { exp: 0, col: 0 };
+  function sampleBack() {
+    if (!workOpen || !BACKFLAP || flap.getAnimations({ subtree: true }).length) return;
+    const c = parseFloat(bar.style.getPropertyValue("--c")) || 0, w = flap.getBoundingClientRect().width;
+    if (c < .01) backW.exp = w; else if (c > .99) backW.col = w;
+  }
+  function backWidths() {
+    const z = ZS(), ph = phone();
+    return { exp: backW.exp || (ph ? 147 : 251 * z), col: backW.col || (ph ? 55 : 73 * z) };
+  }
   function nextWorkFull(atEnd, away) {
-    const nb = sheet.querySelector(".pj-nextwork");
-    if (!nb || (atEnd ? nwFull : !(nwFull && away))) return;
+    sampleBack();
+    const nav = sheet.querySelector(".pj-nav"), bs = nav ? [...nav.querySelectorAll(".pj-nextwork")] : [];
+    if (!bs.length) return;
+    const prev = nav.querySelector(".is-prev");
+    if (prev && !prev.style.width) prev.style.width = backWidths().col + "px";
+    if (atEnd ? nwFull : !(nwFull && away)) return;
     nwFull = atEnd;
-    const foot = nb.parentElement, minW = 248 * ZS();
-    const fcs = getComputedStyle(foot), note = foot.querySelector("small");
-    let fullW = foot.clientWidth - parseFloat(fcs.paddingLeft) - parseFloat(fcs.paddingRight);
-    if (fcs.flexDirection === "row" && note) fullW -= note.offsetWidth + parseFloat(fcs.columnGap || 0);   // desktop: the rest of the row beside the note
-    const from = nb.offsetWidth;
-    nb.getAnimations().forEach(a => a.cancel());
-    const natural = () => { const keep = nb.style.width; nb.style.width = ""; const w = nb.offsetWidth; nb.style.width = keep; return w; };
-    const to = atEnd ? fullW : Math.max(minW, natural());
-    if (reduce) { nb.style.width = to + "px"; return; }
-    const o = 14 * Math.sign(to - from);
-    nb.getAnimations().forEach(a => a.cancel());
-    nb.animate([{ width: from + "px" }, { width: to + o + "px", offset: .62 }, { width: to - o * .35 + "px", offset: .82 }, { width: to + "px" }],
-               { duration: 680, easing: "cubic-bezier(.45, 0, .2, 1)" });
-    nb.style.width = to + "px";
+    const cs = getComputedStyle(nav), gap = parseFloat(cs.columnGap) || 0, bw = backWidths();
+    bs.forEach(nb => {
+      const from = nb.offsetWidth, isPrev = nb === prev;
+      nb.getAnimations().forEach(a => a.cancel());
+      let to;
+      if (isPrev) { to = atEnd ? bw.exp : bw.col; nb.classList.toggle("is-wide", atEnd); }
+      else {
+        const keep = nb.style.width; nb.style.width = ""; const natural = nb.offsetWidth; nb.style.width = keep;
+        const rest = nav.clientWidth - (prev ? (atEnd ? bw.exp : bw.col) + gap : 0);
+        to = atEnd ? (phone() ? rest : (nav.clientWidth - gap) / 2) : Math.min(rest, Math.max(phone() ? 0 : 248 * ZS(), natural));
+      }
+      if (reduce) { nb.style.width = to + "px"; return; }
+      const o = 14 * Math.sign(to - from);
+      nb.animate([{ width: from + "px" }, { width: to + o + "px", offset: .62 }, { width: to - o * .35 + "px", offset: .82 }, { width: to + "px" }],
+                 { duration: 680, easing: "cubic-bezier(.45, 0, .2, 1)" });
+      nb.style.width = to + "px";
+    });
   }
   addEventListener("scroll", onScrollTop, { passive: true });
   toTop.addEventListener("click", () => scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" }));

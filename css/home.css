@@ -563,7 +563,8 @@ body.is-home:not(.lede-off) .flap, body.is-home:not(.lede-off) .hero-toggle { po
 .flap.is-back > .flap-half, .flap.is-back .flap-leaf { visibility: hidden; }
 
 /* 404: the section card reads "Back to work", a little smaller so the longer words fit */
-.flap.is-backwork .flap-word { font-size: calc(var(--flap-fs, 16px) * var(--bw-k, 1)); }
+/* same size as Physical / Digital / Frames, one line; eases down only where the card is too narrow */
+.flap.is-backwork .flap-word { font-size: var(--bw-fs, var(--flap-fs, 16px)); }
 .flap.is-backwork .flap-label { max-width: calc(9em * (1 - var(--c, 0))); }
 /* 404: the two layers under "Back to work" lift by part of its angle, so the three sides fan apart */
 .flap-leaf.is-layer { z-index: 1; transform: rotateX(calc(var(--fa) * var(--k) * -1deg)); }
