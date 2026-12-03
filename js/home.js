@@ -14,7 +14,7 @@
   // V3's sweep overshoots a little and settles (ease-out-back), both ways
   const outBack = (t, k = 1.25) => 1 + (k + 1) * (t - 1) ** 3 + k * (t - 1) ** 2;
   let workDir = 1;
-  let workE = 0, lastC = 0;                                         // work-page morph 0 → 1; last collapse amount
+  let workE = 0, lastC = 0, heldC = null;   // heldC: the title card's state while a work-to-work turn drives it                                         // work-page morph 0 → 1; last collapse amount
   const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -353,6 +353,7 @@
     if (!m.h0) return;
     const d = m.h0 - m.hMin, L = ledeH();
     if (errOpen) { apply(0); return; }                                // the 404 keeps the title and section cards fully open
+    if (heldC != null) { apply(heldC); return; }                      // a work-to-work turn is opening the title card itself
     apply(clamp((scrollY - L) / d));
     clearTimeout(snapTimer);
     snapTimer = setTimeout(() => {
@@ -1058,6 +1059,7 @@
   function goBack() {
     if (!workOpen || workBusy) return;
     workBusy = true;
+    sheet.classList.remove("is-framed", "is-unframing");
     route.go("/" + MODES[mode].key, !route.quiet); route.quiet = false;
     const card = workCard, sr = sheet.getBoundingClientRect();
     const r1 = { left: sr.left, top: sr.top, width: sr.width, height: Math.min(sr.height, innerHeight - sr.top + 40) };
@@ -1439,6 +1441,7 @@
       b.innerHTML = dir < 0
         ? `<span class="pj-nextwork-in">${CHEVP("m15 18-6-6 6-6")}<span class="pj-prev-text"><span class="pj-nextwork-t"></span><span class="pj-prev-word">Previous</span></span></span>`
         : `<span class="pj-nextwork-in"><span class="pj-nextwork-k">Next<span class="pj-k-long"> project</span></span><span class="pj-nextwork-t"></span>${CHEVP("m9 18 6-6-6-6")}</span>`;
+      if (dir < 0) try { b.style.width = backWidths().col + "px"; } catch (e) {}   // starts at the shrunk back card's width
       b.querySelector(".pj-nextwork-t").textContent = w.name; return b; };
     if (prev) nav.appendChild(btn(prev, -1));
     if (next) nav.appendChild(btn(next, 1));
@@ -1459,13 +1462,16 @@
     const layer = document.createElement("div"); layer.className = "work-swap";
     const seat = (el, r) => { Object.assign(el.style, { position: "absolute", left: r.left + "px", top: r.top + "px", width: r.width + "px", margin: 0,
       transformOrigin: `${innerWidth / 2 - r.left}px ${innerHeight / 2 - r.top}px`, willChange: "transform" }); return el; };
+    sheet.classList.add("is-framed");   // both copies travel as framed cards
     const out = seat(frozenCopy(sheet), sheet.getBoundingClientRect());
     layer.appendChild(out); body.appendChild(layer);
     // the real page changes underneath, already back at its top
     page.style.visibility = "hidden";
+    const c0 = lastC;
     placeWork(card);
-    scrollTo({ top: 0, behavior: "instant" }); collapse();
+    heldC = null; scrollTo({ top: 0, behavior: "instant" }); collapse();   // lay the new page out as it will rest: title card open
     const inc = seat(frozenCopy(sheet), sheet.getBoundingClientRect());
+    heldC = c0; apply(c0);                                               // …but the title card stays as it was until the new page grows
     inc.querySelectorAll("img").forEach(i => { i.loading = "eager"; });
     layer.appendChild(inc);
     const X = innerWidth * 1.02 * dir, T = 1150, e = "cubic-bezier(.45, 0, .2, 1)";
@@ -1473,7 +1479,38 @@
                  { transform: `translateX(${-X}px) scale(.8)`, offset: .7 }, { transform: `translateX(${-X}px) scale(.8)` }], { duration: T, fill: "forwards" });
     inc.animate([{ transform: `translateX(${X}px) scale(.8)` }, { transform: `translateX(${X}px) scale(.8)`, offset: .27, easing: e },
                  { transform: "scale(.8)", offset: .7, easing: "cubic-bezier(.3, .9, .3, 1.02)" }, { transform: "scale(1)" }], { duration: T, fill: "forwards" })
-      .finished.then(() => { page.style.visibility = ""; layer.remove(); workBusy = false; requestAnimationFrame(() => placeCurrent?.()); });
+      .finished.then(() => { heldC = null; apply(0); page.style.visibility = ""; layer.remove(); workBusy = false; requestAnimationFrame(() => placeCurrent?.()); unframeWhenLoaded(); });
+    // the title card opens in step with the new page growing to full size (the last 30% of the
+    // turn), on the same curve, so the two land together
+    if (c0 > 0.001) {
+      const grow = bezier(.3, .9, .3, 1.02), t0 = document.timeline.currentTime, a0 = .7 * T;
+      const step = () => {
+        if (heldC == null) return;
+        const p = clamp(((document.timeline.currentTime - t0) - a0) / (T - a0));
+        heldC = c0 * Math.max(0, 1 - grow(p)); apply(heldC);
+        if (p < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }
+  }
+  // CSS-style cubic-bezier(x1, y1, x2, y2) as a function of time 0..1
+  function bezier(x1, y1, x2, y2) {
+    const f = (a, b, t) => 3 * a * t * (1 - t) ** 2 + 3 * b * t * t * (1 - t) + t ** 3;
+    return x => { if (x <= 0) return 0; if (x >= 1) return 1;
+      let lo = 0, hi = 1, t = x; for (let i = 0; i < 24; i++) { t = (lo + hi) / 2; if (f(x1, x2, t) < x) lo = t; else hi = t; }
+      return f(y1, y2, t); };
+  }
+  // the frame comes off once the new page's pictures have arrived (or after 2.5 s at most)
+  function unframeWhenLoaded() {
+    const imgs = [...sheet.querySelectorAll(".pj img")].filter(i => i.getBoundingClientRect().top < innerHeight * 1.5);
+    imgs.forEach(i => { i.loading = "eager"; });
+    const ready = Promise.all(imgs.map(i => i.complete ? Promise.resolve() : new Promise(r => { i.addEventListener("load", r, { once: true }); i.addEventListener("error", r, { once: true }); })));
+    const slug = slugOf(workCard);
+    Promise.race([ready, new Promise(r => setTimeout(r, 2500))]).then(() => setTimeout(() => {
+      if (!(workCard && slugOf(workCard) === slug && !workBusy)) return;
+      sheet.classList.add("is-unframing"); sheet.classList.remove("is-framed");
+      setTimeout(() => sheet.classList.remove("is-unframing"), 600);
+    }, 250));
   }
   function frozenCopy(el) {
     // copied as markup with every <video> already swapped for a still image, so no second video

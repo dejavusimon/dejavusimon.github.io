@@ -167,6 +167,17 @@ video.pj-media { background: var(--pj-dark); }
 .pj-nextwork:hover svg { transform: translateX(3px); }
 .pj-nextwork.is-prev:hover svg { transform: translateX(-3px); }
 .pj-nextwork:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+/* Digital: the buttons wear the Digital section card's colours, light grey with dark type */
+[data-mode="digital"] .pj-nextwork { background: #eeeeee; color: #1b1b1b; box-shadow: inset 0 0 0 1px rgba(0,0,0,.1); }
+[data-mode="digital"] .pj-nextwork-k { color: rgba(0,0,0,.5); }
+/* going work to work: both pages travel as cards (a tinted ring and a hairline around the whole
+   page), and the ring stays on the new page until its pictures are in, then fades away */
+.work-sheet { --frame-tint: rgba(0,0,0,.04); --frame-line: rgba(0,0,0,.16); --frame-gap: 14px;
+              transition: background-color .5s ease, box-shadow .5s ease, outline-color .5s ease; outline: 1.5px solid transparent; outline-offset: var(--frame-gap); }
+[data-mode="digital"] .work-sheet, [data-mode="frames"] .work-sheet { --frame-tint: rgba(255,255,255,.05); --frame-line: rgba(255,255,255,.2); }
+.work-sheet.is-framed { background: var(--frame-tint); box-shadow: 0 0 0 var(--frame-gap) var(--frame-tint); outline-color: var(--frame-line); }
+.work-sheet.is-framed, .work-sheet.is-unframing { clip-path: none !important; }   /* its corner clip would hide the ring */
+@media (max-width: 719px) { .work-sheet { --frame-gap: 8px; } }
 @media (max-width: 719px) {   /* phones: one row, previous on the left, next on the right */
   .pj-nav { gap: 10px; }
   .pj-nextwork { min-width: 0; padding: 0 18px; }

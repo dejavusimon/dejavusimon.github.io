@@ -843,6 +843,16 @@ video.pj-media { background: var(--pj-dark); }
 .pj-nextwork:hover svg { transform: translateX(2.7px); }
 .pj-nextwork.is-prev:hover svg { transform: translateX(-2.7px); }
 .pj-nextwork:focus-visible { outline: 1.8px solid var(--ink); outline-offset: 2.7px; }
+
+[data-mode="digital"] .pj-nextwork { background: #eeeeee; color: #1b1b1b; box-shadow: inset 0 0 0 1px rgba(0,0,0,.1); }
+[data-mode="digital"] .pj-nextwork-k { color: rgba(0,0,0,.5); }
+
+.work-sheet { --frame-tint: rgba(0,0,0,.04); --frame-line: rgba(0,0,0,.16); --frame-gap: 12.6px;
+              transition: background-color .5s ease, box-shadow .5s ease, outline-color .5s ease; outline: 1.35px solid transparent; outline-offset: var(--frame-gap); }
+[data-mode="digital"] .work-sheet, [data-mode="frames"] .work-sheet { --frame-tint: rgba(255,255,255,.05); --frame-line: rgba(255,255,255,.2); }
+.work-sheet.is-framed { background: var(--frame-tint); box-shadow: 0 0 0 var(--frame-gap) var(--frame-tint); outline-color: var(--frame-line); }
+.work-sheet.is-framed, .work-sheet.is-unframing { clip-path: none !important; }   
+@media (max-width: 719px) { .work-sheet { --frame-gap: 7.2px; } }
 @media (max-width: 719px) {   
   .pj-nav { gap: 9px; }
   .pj-nextwork { min-width: 0; padding: 0 16.2px; }
