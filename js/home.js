@@ -146,8 +146,25 @@
     root.style.setProperty("--hero-h0", m.h0 + "px");
     collapse();
   }
+  // desktop: as the plus slides right and turns into the cross, the bio and then each contact item
+  // appears the moment the plus's centre passes over it (timed off the plus's own easing curve)
+  const TOG_EASE = bezier(.65, 0, .35, 1), TOG_MS = 600;
+  function staggerReveal() {
+    const items = [intro, ...hero.querySelectorAll(".hero-social a")];
+    if (m.ph || reduce) { items.forEach(el => el.style.removeProperty("--rv-d")); return; }
+    const hr = hero.getBoundingClientRect(), x0 = hr.left + m.pad + 18, D = m.inner - 36;
+    let last = -1;
+    items.forEach(el => {
+      const r = el.getBoundingClientRect(), cx = el === intro ? r.left + Math.min(r.width, 140) / 2 : r.left + r.width / 2;
+      const p = clamp((cx - x0) / D);
+      let lo = 0, hi = 1; for (let i = 0; i < 22; i++) { const mid = (lo + hi) / 2; if (TOG_EASE(mid) < p) lo = mid; else hi = mid; }
+      const t = Math.max(Math.round(lo * TOG_MS), last + 70);     // strictly one after another
+      last = t; el.style.setProperty("--rv-d", t + "ms");
+    });
+  }
   function placeToggle() {
     const s = m.ph ? 28 : 36;
+    if (open) staggerReveal();
     if (m.ph) {
       hero.style.setProperty("--tog-x", (open ? m.inner - s + 4 : 0) + "px");
       hero.style.setProperty("--tog-top", open ? `calc(100% - ${m.pad + 14 + s / 2}px)` : `calc(50% - ${s / 2}px)`);

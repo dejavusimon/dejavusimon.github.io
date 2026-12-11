@@ -598,3 +598,11 @@ body.is-404 .work-page, body.is-404 .board { padding-bottom: 0; }   /* the 404 f
   background: radial-gradient(closest-side, rgba(0,0,0,.08), rgba(0,0,0,0)); opacity: 0; }
 .is-digital .dl-fx-wash, .is-frames .dl-fx-wash { background: radial-gradient(closest-side, rgba(255,255,255,.1), rgba(255,255,255,0)); }
 @media (prefers-reduced-motion: reduce) { .dl-fx { display: none; } }
+
+/* desktop open: the bio and contact items arrive one by one behind the moving plus (delays from JS) */
+@media (min-width: 721px) {
+  .card--hero.is-open .hero-intro { transition-delay: var(--rv-d, .18s), var(--rv-d, .18s), 0s; transition-duration: .3s, .4s, 0s; }
+  .card--hero.is-open .hero-social { transition-delay: 0s, 0s; }
+  .hero-social a { opacity: 0; transform: translateY(5px); transition: opacity .3s ease, transform .4s var(--ease-in-out), background-color .2s ease; }
+  .card--hero.is-open .hero-social a { opacity: 1; transform: none; transition-delay: var(--rv-d, 0s), var(--rv-d, 0s), 0s; }
+}
