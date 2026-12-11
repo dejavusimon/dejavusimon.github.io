@@ -1,0 +1,175 @@
+{
+  "$schema": "https://raw.githubusercontent.com/jsonresume/resume-schema/v1.0.0/schema.json",
+  "basics": {
+    "name": "Sisheng (Simon) Su",
+    "label": "Product Designer | End-to-End Industrial Designer",
+    "email": "dejavus.work@gmail.com",
+    "url": "https://dejavusimon.github.io",
+    "summary": "Product designer with 8 years of end-to-end ownership, moving from physical products into digital and AI-driven work that connects the two. At VISO, shipped 500+ lighting and FF&E (furniture, fixtures and equipment) products and led a 12-person design team across four global offices. Currently completing a Master of Digital Media at Toronto Metropolitan University, focused on human–product interaction, smart technology and connected hardware. Designs, builds and deploys working tools with AI-assisted development workflows.",
+    "location": {
+      "city": "Toronto",
+      "region": "ON",
+      "countryCode": "CA"
+    },
+    "profiles": [
+      {
+        "network": "LinkedIn",
+        "url": "https://www.linkedin.com/in/dejavusimon"
+      },
+      {
+        "network": "Instagram",
+        "url": "https://www.instagram.com/dejavusimon"
+      }
+    ]
+  },
+  "work": [
+    {
+      "name": "VISO Inc.",
+      "location": "Toronto, ON",
+      "position": "Industrial Design Lead",
+      "startDate": "2024-12",
+      "endDate": "2025-12",
+      "highlights": [
+        "Shipped 500+ lighting and FF&E products over 5.5 years, owning each from requirements definition and concept through design documentation and offshore production release.",
+        "Promoted twice in five years, from Industrial Designer to Design Lead, taking on team management and process ownership alongside individual design work.",
+        "Led a 12-person design team across four global offices, allocating scope and prioritizing concurrent large-scale projects against client deadlines.",
+        "Standardized design documentation and review workflows across all four offices, holding an average two-week cycle from client kickoff to design drawing submission while reducing revision loops and new-designer ramp time.",
+        "Co-led technical communication with offshore manufacturers, resolving manufacturability constraints to preserve design intent through tooling and production.",
+        "Translated client requirements into buildable bespoke lighting for flagship architectural properties, partnering with firms including Gensler, Rockwell Group, AvroKO and Studio Munge, and brands including Red Sea Global, Tim Hortons and SickKids."
+      ]
+    },
+    {
+      "name": "VISO Inc.",
+      "location": "Toronto, ON",
+      "position": "Senior Industrial Designer & Project Coordinator",
+      "startDate": "2024-03",
+      "endDate": "2024-12"
+    },
+    {
+      "name": "VISO Inc.",
+      "location": "Toronto, ON",
+      "position": "Industrial Designer & Project Coordinator",
+      "startDate": "2020-06",
+      "endDate": "2024-03"
+    },
+    {
+      "name": "Anony Inc.",
+      "location": "Toronto, ON",
+      "position": "Junior Product Designer",
+      "startDate": "2018-06",
+      "endDate": "2020-04",
+      "highlights": [
+        "Led design of custom lighting and tableware collections for both B2B and B2C markets, from concept through production-ready documentation.",
+        "Designed exclusive collections for national retailers including EQ3, working directly with Canadian home furnishing brands on exclusive product lines.",
+        "Produced marketing assets and 3D visualizations supporting product launches and brand exposure.",
+        "Exhibited award-winning products at DesignTO and the Interior Design Show (IDS)."
+      ]
+    },
+    {
+      "name": "Anony Inc.",
+      "location": "Toronto, ON",
+      "position": "Industrial Design Intern",
+      "startDate": "2017-12",
+      "endDate": "2018-06"
+    }
+  ],
+  "education": [
+    {
+      "institution": "Toronto Metropolitan University",
+      "area": "Master of Digital Media (MDM)",
+      "location": "Toronto, ON",
+      "endDate": "Expected April 2027"
+    },
+    {
+      "institution": "OCAD University",
+      "area": "Bachelor of Design (BDes), Industrial Design",
+      "location": "Toronto, ON",
+      "endDate": "2015 – 2019"
+    }
+  ],
+  "awards": [
+    {
+      "title": "Design Thinking Award, ACIDO Rocket",
+      "date": "2019",
+      "summary": "Awarded to Motus for excellence in design methodology and process innovation."
+    },
+    {
+      "title": "Winner, \"Connect: ONTrack\" Competition, Design Exchange",
+      "date": "2018",
+      "summary": "Awarded to \"Your Way Home\" for integrated hardware and software design."
+    }
+  ],
+  "skills": [
+    {
+      "name": "Design",
+      "keywords": [
+        "End-to-end product design",
+        "requirements definition",
+        "UI/interaction design",
+        "prototyping",
+        "design systems and process standardization",
+        "design documentation",
+        "cross-functional coordination",
+        "stakeholder and vendor management",
+        "scope and timeline planning",
+        "speculative design"
+      ]
+    },
+    {
+      "name": "AI & Development",
+      "keywords": [
+        "AI-assisted development (Claude",
+        "Claude Code",
+        "Gemini",
+        "ChatGPT)",
+        "Google Apps Script",
+        "HTML/CSS/JavaScript",
+        "Python",
+        "GitHub Pages"
+      ]
+    },
+    {
+      "name": "Tools",
+      "keywords": [
+        "Adobe Creative Suite",
+        "Affinity",
+        "Blender",
+        "KeyShot",
+        "SolidWorks and Solid Edge (10+ years)",
+        "AutoCAD",
+        "Figma",
+        "Microsoft and Google Workspace"
+      ]
+    },
+    {
+      "name": "Technical",
+      "keywords": [
+        "Arduino",
+        "MQTT",
+        "Node-RED",
+        "Unreal Engine 5 (working knowledge)",
+        "additive manufacturing (FDM/SLA)",
+        "sketching and marker rendering",
+        "soldering",
+        "basic woodworking"
+      ]
+    },
+    {
+      "name": "Languages",
+      "keywords": [
+        "English (fluent)",
+        "Mandarin (native)"
+      ]
+    }
+  ],
+  "languages": [
+    {
+      "language": "English",
+      "fluency": "Fluent"
+    },
+    {
+      "language": "Mandarin",
+      "fluency": "Native"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+Sisheng (Simon) Su
+Product Designer | End-to-End Industrial Designer
+Toronto, ON  |  dejavus.work@gmail.com  |  www.linkedin.com/in/dejavusimon  |  dejavusimon.github.io
+
+SUMMARY
+Product designer with 8 years of end-to-end ownership, moving from physical products into digital and AI-driven work that connects the two. At VISO, shipped 500+ lighting and FF&E (furniture, fixtures and equipment) products and led a 12-person design team across four global offices. Currently completing a Master of Digital Media at Toronto Metropolitan University, focused on human–product interaction, smart technology and connected hardware. Designs, builds and deploys working tools with AI-assisted development workflows.
+
+EXPERIENCE
+VISO Inc. — Toronto, ON
+Industrial Design Lead | Dec 2024 – Dec 2025
+Senior Industrial Designer & Project Coordinator | Mar 2024 – Dec 2024
+Industrial Designer & Project Coordinator | Jun 2020 – Mar 2024
+- Shipped 500+ lighting and FF&E products over 5.5 years, owning each from requirements definition and concept through design documentation and offshore production release.
+- Promoted twice in five years, from Industrial Designer to Design Lead, taking on team management and process ownership alongside individual design work.
+- Led a 12-person design team across four global offices, allocating scope and prioritizing concurrent large-scale projects against client deadlines.
+- Standardized design documentation and review workflows across all four offices, holding an average two-week cycle from client kickoff to design drawing submission while reducing revision loops and new-designer ramp time.
+- Co-led technical communication with offshore manufacturers, resolving manufacturability constraints to preserve design intent through tooling and production.
+- Translated client requirements into buildable bespoke lighting for flagship architectural properties, partnering with firms including Gensler, Rockwell Group, AvroKO and Studio Munge, and brands including Red Sea Global, Tim Hortons and SickKids.
+
+Anony Inc. — Toronto, ON
+Junior Product Designer | Jun 2018 – Apr 2020
+Industrial Design Intern | Dec 2017 – Jun 2018
+- Led design of custom lighting and tableware collections for both B2B and B2C markets, from concept through production-ready documentation.
+- Designed exclusive collections for national retailers including EQ3, working directly with Canadian home furnishing brands on exclusive product lines.
+- Produced marketing assets and 3D visualizations supporting product launches and brand exposure.
+- Exhibited award-winning products at DesignTO and the Interior Design Show (IDS).
+
+EDUCATION
+Master of Digital Media (MDM) — Toronto Metropolitan University, Toronto, ON. Expected April 2027.
+Bachelor of Design (BDes), Industrial Design — OCAD University, Toronto, ON. 2015 – 2019.
+
+AWARDS
+- Design Thinking Award, ACIDO Rocket, 2019 — Awarded to Motus for excellence in design methodology and process innovation.
+- Winner, "Connect: ONTrack" Competition, Design Exchange, 2018 — Awarded to "Your Way Home" for integrated hardware and software design.
+
+SKILLS
+Design: End-to-end product design, requirements definition, UI/interaction design, prototyping, design systems and process standardization, design documentation, cross-functional coordination, stakeholder and vendor management, scope and timeline planning, speculative design
+AI & Development: AI-assisted development (Claude, Claude Code, Gemini, ChatGPT), Google Apps Script, HTML/CSS/JavaScript, Python, GitHub Pages
+Tools: Adobe Creative Suite, Affinity, Blender, KeyShot, SolidWorks and Solid Edge (10+ years), AutoCAD, Figma, Microsoft and Google Workspace
+Technical: Arduino, MQTT, Node-RED, Unreal Engine 5 (working knowledge), additive manufacturing (FDM/SLA), sketching and marker rendering, soldering, basic woodworking
+Languages: English (fluent), Mandarin (native)
