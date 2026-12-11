@@ -302,7 +302,7 @@ body.is-home.is-frames .hero-bg { background: rgba(255,255,255,.1); }
 .hero-toggle:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 6px; }
 
 .hero-social {
-  position: absolute; top: 50%; right: calc(var(--card-pad) + 36px + 18px); display: flex; gap: 14px;
+  position: absolute; top: 50%; right: calc(var(--card-pad) + 36px + 18px); display: flex; align-items: center; gap: 14px;
   transform: translateY(-50%); opacity: 0; visibility: hidden; transition: opacity .35s ease, visibility 0s linear .35s;
 }
 .card--hero.is-open .hero-social { visibility: visible; transition-delay: .25s, 0s; opacity: max(0, calc(1 - 3 * var(--c, 0))); }
@@ -310,6 +310,13 @@ body.is-home.is-frames .hero-bg { background: rgba(255,255,255,.1); }
                  transition: background-color .2s ease; }
 .hero-social a:hover { background: rgba(0,0,0,.06); }
 .hero-social svg { width: 22px; height: 22px; }
+/* one-click résumé: a grey pill beside the email, same height and centre line as the icons */
+.hero-social a.hero-resume { width: auto; display: inline-flex; align-items: center; gap: 6px; padding: 0 13px 0 10px; border-radius: 17px;
+  background: rgba(0,0,0,.08); font: 600 13px/1 Inter, system-ui, sans-serif; letter-spacing: .01em; text-decoration: none; white-space: nowrap; }
+.hero-social a.hero-resume svg { width: 16px; height: 16px; }
+.hero-social a.hero-resume:hover { background: rgba(0,0,0,.14); }
+.is-digital .hero-social a.hero-resume, .is-frames .hero-social a.hero-resume { background: rgba(255,255,255,.14); }
+.is-digital .hero-social a.hero-resume:hover, .is-frames .hero-social a.hero-resume:hover { background: rgba(255,255,255,.22); }
 .is-digital .hero-social a:hover, .is-frames .hero-social a:hover { background: rgba(255,255,255,.1); }
 body.is-collapsed .hero-toggle, body.is-collapsed .hero-social a { pointer-events: none; }
 
@@ -318,6 +325,12 @@ body.is-collapsed .hero-toggle, body.is-collapsed .hero-social a { pointer-event
   .hero-toggle span { width: 22px; height: 5px; margin: -2.5px 0 0 -11px; }
   .hero-social { top: auto; bottom: calc(var(--card-pad) - 6px); left: calc(var(--card-pad) - 7px); right: auto; transform: none; gap: 6px; }
   .hero-social svg { width: 20px; height: 20px; }
+  /* phones: the card is too narrow for the label beside the cross, so the résumé is a grey download disc in the row */
+  .hero-social { gap: 2px; align-items: center; }
+  .hero-social a { width: 30px; height: 30px; }
+  .hero-social a.hero-resume { width: 30px; height: 30px; padding: 0; justify-content: center; border-radius: 50%; margin-right: 2px; }
+  .hero-social a.hero-resume span { display: none; }
+  .hero-social a.hero-resume svg { width: 17px; height: 17px; }
 }
 /* one work per row on phones (Frames keeps two), with bigger covers */
 @media (max-width: 720px) { body:not(.is-frames) .work-cover { inset: 10px; } }
