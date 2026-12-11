@@ -195,6 +195,33 @@
   toggle.addEventListener("click", () => { if (lede && !body.classList.contains("lede-off")) return; if (workOpen) { if (!BACKFLAP) goBack(); } else setOpen(!open); });
   // desktop: the email icon copies the address and says so; phones keep the mail app link
   const mail = hero.querySelector('.hero-social a[href^="mailto:"]');
+  // résumé: the file downloads at once; meanwhile Simon's arrow drops into the card on a gradient
+  // tail, settles for a beat, then escapes out of the bottom edge, its tail stretching and fading.
+  // Its shaft sits exactly over the vertical stroke of the button's download icon.
+  const DL_ARROW = '<svg class="dl-fx-head" viewBox="0 0 44 54" aria-hidden="true"><g transform="matrix(1,0,0,1,5.820618,14.659486)"><g transform="matrix(0.734602,0,0,0.734602,-0.716459,6.611416)"><g transform="matrix(1,0,0,1.513224,2,-18.528972)"><rect x="19" y="0" width="4" height="40"/></g><g transform="matrix(0.707107,0.707107,-0.707107,0.707107,23,1.786797)"><rect x="0" y="26" width="30" height="4"/><rect x="26" y="0" width="4" height="30"/></g></g></g></svg>';
+  hero.querySelector(".hero-resume")?.addEventListener("click", e => {
+    if (reduce) return;
+    const btn = e.currentTarget, card = hero.getBoundingClientRect(), ic = btn.querySelector("svg").getBoundingClientRect();
+    const H = card.height, x = ic.left + ic.width * 12 / 24 - card.left;        // the icon's arm is at x = 12 of 24
+    const k = phone() ? 1 : 1.25, W = 44 * k, shaftW = 2.938 * k, tailH = Math.round(H * .34);
+    const fx = document.createElement("span"); fx.className = "dl-fx"; fx.setAttribute("aria-hidden", "true");
+    fx.innerHTML = `<span class="dl-fx-wash" style="left:${x}px"></span><span class="dl-fx-arrow" style="left:${x - W / 2}px;width:${W}px;color:${getComputedStyle(btn).color}"><span class="dl-fx-tail" style="height:${tailH}px;width:${shaftW}px;margin-bottom:${-7.65 * k}px"></span>${DL_ARROW}</span>`;
+    hero.insertBefore(fx, hero.querySelector(".hero-bg")?.nextSibling || hero.firstChild);   // behind the words and icons
+    fx.querySelector(".dl-fx-head").style.cssText = `width:${W}px;height:${54 * k}px`;
+    const arrow = fx.querySelector(".dl-fx-arrow"), tail = fx.querySelector(".dl-fx-tail"), wash = fx.querySelector(".dl-fx-wash");
+    const full = tailH + 46 * k, mid = H * .5 - full * .75, T = 1100;
+    arrow.animate([
+      { transform: `translateY(${-full}px)`, opacity: 0, offset: 0 },
+      { transform: `translateY(${mid}px)`, opacity: 1, offset: .38, easing: "cubic-bezier(.2,.7,.3,1)" },
+      { transform: `translateY(${mid + 6}px)`, opacity: 1, offset: .55, easing: "cubic-bezier(.6,0,.9,.4)" },
+      { transform: `translateY(${H + 10}px)`, opacity: .9, offset: 1 }],
+      { duration: T, easing: "cubic-bezier(.25,.6,.35,1)" });
+    tail.animate([
+      { transform: "scaleY(.35)", opacity: 0 }, { transform: "scaleY(1)", opacity: 1, offset: .38 },
+      { transform: "scaleY(1)", opacity: 1, offset: .55 }, { transform: "scaleY(1.9)", opacity: 0 }], { duration: T });
+    wash.animate([{ opacity: 0 }, { opacity: 1, offset: .4 }, { opacity: 1, offset: .55 }, { opacity: 0 }], { duration: T })
+      .finished.then(() => fx.remove());
+  });
   let toastEl, toastTimer;
   function toast(msg) {
     if (!toastEl) { toastEl = document.createElement("div"); toastEl.className = "toast"; toastEl.setAttribute("role", "status"); document.body.appendChild(toastEl); }
