@@ -1,0 +1,618 @@
+{
+  "$schema": "work.schema.json",
+  "version": 1,
+  "slug": "halo-ribbon",
+  "section": "physical",
+  "card": {
+    "slot": 1,
+    "title": "Halo & Ribbon",
+    "client": "Tim Hortons × VISO",
+    "highlight": "Installed in 600+ stores across Canada",
+    "sketch": "assets/work/halo-ribbon-sketch.webp",
+    "sketchAlt": "Halo & Ribbon, ink sketch",
+    "marker": "assets/work/halo-ribbon-marker.webp",
+    "colors": [
+      "#6c5452",
+      "#aa948a"
+    ]
+  },
+  "head": {
+    "kicker": "Tim Hortons × VISO",
+    "title": "Halo & Ribbon",
+    "lede": "Two digital canvases for Tim Hortons: screens that are also the store's lighting. Halo became the standard fixture in more than 600 restaurants across Canada; Ribbon carried the same idea along the walls and ceilings of flagship stores.",
+    "facts": [
+      {
+        "label": "Client",
+        "value": "Tim Hortons (RBI), via VISO Inc."
+      },
+      {
+        "label": "Role",
+        "value": "Designer & Development Lead"
+      },
+      {
+        "label": "Timeline",
+        "value": "Halo 2021–2023 · Ribbon 2022–2024"
+      },
+      {
+        "label": "Reach",
+        "value": "600+ stores · 3 flagship stores"
+      }
+    ],
+    "heroes": [
+      {
+        "type": "image",
+        "src": "assets/work/halo-ribbon/hero-halo.webp",
+        "alt": "Halo, a suspended ring of LED screen showing Tim Hortons cups and a maple leaf, with a glowing light line underneath",
+        "wide": true
+      },
+      {
+        "type": "image",
+        "src": "assets/work/halo-ribbon/hero-ribbon.webp",
+        "alt": "Ribbon, a band of LED screen showing a Pick up here sign running along the ceiling and turning down the wall as a light line",
+        "wide": true
+      }
+    ],
+    "gap": 12
+  },
+  "switchLabel": "Choose a product",
+  "parts": [
+    {
+      "id": "halo",
+      "name": "Halo",
+      "summary": "A floating ring of screen that also lights the counter below it.",
+      "role": "Design & Development Lead",
+      "years": "2021–2023",
+      "blocks": [
+        {
+          "type": "split",
+          "label": "Overview",
+          "heading": "Screen and light in one",
+          "body": [
+            "Halo wraps a flexible LED screen around a curved black frame, so promotions can be seen from almost every side of the store. A soft glow from its underside lights the counter and the food below."
+          ],
+          "media": {
+            "type": "video",
+            "src": "assets/work/halo-ribbon/overview.mp4",
+            "label": "Video: Halo hanging in a Tim Hortons store, its screen playing content above the counter",
+            "focus": "65.77% 76.69%",
+            "height": 294
+          }
+        },
+        {
+          "type": "stats",
+          "label": "Highlights",
+          "gap": 20,
+          "columns": 4,
+          "items": [
+            {
+              "value": "600+",
+              "text": "Restaurants across Canada"
+            },
+            {
+              "value": "3 years",
+              "text": "From first sketch to national rollout"
+            },
+            {
+              "value": "3",
+              "text": "Prototypes, tested in 2 stores"
+            },
+            {
+              "value": "1",
+              "text": "System reused for Ribbon"
+            }
+          ]
+        },
+        {
+          "type": "split",
+          "label": "The brief",
+          "heading": "A national renovation, led by screens",
+          "body": [
+            "In 2021 Tim Hortons began renovating its stores across Canada, and screens became a core tool for running the store and talking to guests. VISO was chosen as one of the Canadian suppliers, and I led the design and development of Halo."
+          ],
+          "media": {
+            "type": "image",
+            "src": "assets/work/halo-ribbon/store.webp",
+            "alt": "A renovated Tim Hortons storefront at night, its red script signs lit",
+            "focus": "32.96% 34.32%",
+            "height": 371
+          },
+          "reverse": true
+        },
+        {
+          "type": "cards",
+          "label": "Goals",
+          "heading": "What it had to do",
+          "columns": 3,
+          "items": [
+            {
+              "title": "Be a screen and a light",
+              "text": "Neither job could compromise the other."
+            },
+            {
+              "title": "Flatter the food",
+              "text": "Bright, true-colour light without glare."
+            },
+            {
+              "title": "Readable from anywhere",
+              "text": "Content visible across the whole store."
+            },
+            {
+              "title": "Fit every store",
+              "text": "Installs without changing the building."
+            },
+            {
+              "title": "Easy to fix",
+              "text": "Serviced in a busy store, without taking it down."
+            },
+            {
+              "title": "Ready for 600+",
+              "text": "On budget and repeatable in mass production."
+            }
+          ]
+        },
+        {
+          "type": "steps",
+          "label": "Process",
+          "heading": "From sketch to 600 stores",
+          "items": [
+            {
+              "title": "Explore forms",
+              "text": "Three shapes with the client: a full ring, a curved band, a flat panel."
+            },
+            {
+              "title": "Choose the screen",
+              "text": "Three display types compared for quality, practicality and cost."
+            },
+            {
+              "title": "Prototype",
+              "text": "Three working units built with suppliers, with demo content I made."
+            },
+            {
+              "title": "Test in stores",
+              "text": "Hung in two restaurants; I ran the feedback loop with Tim Hortons."
+            },
+            {
+              "title": "Roll out",
+              "text": "Deployed nationally, with an install guide and content manual."
+            }
+          ],
+          "strip": [
+            {
+              "type": "image",
+              "src": "assets/work/halo-ribbon/ideation.webp",
+              "alt": "Line drawings of the Halo form options: full rings, curved bands and straight bars",
+              "wide": true,
+              "contain": true
+            },
+            {
+              "type": "image",
+              "src": "assets/work/halo-ribbon/proto-weld.webp",
+              "alt": "A laser welder joining the aluminium frame of a Halo prototype, sparks flying",
+              "wide": true
+            },
+            {
+              "type": "video",
+              "src": "assets/work/halo-ribbon/final-demo.mp4",
+              "label": "Video: final Halo demo",
+              "focus": "56.3% 0%",
+              "wide": true
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "label": "Iterations",
+          "heading": "What the store tests changed",
+          "gap": 20,
+          "header": [
+            "We found",
+            "So we"
+          ],
+          "rows": [
+            [
+              "Video looked grainy and stuttered",
+              "Moved to a sharper, smoother screen"
+            ],
+            [
+              "It felt too big in some stores",
+              "Made it smaller and rebalanced the proportions"
+            ],
+            [
+              "Parts were failing from heat",
+              "Added internal fans to move heat out"
+            ],
+            [
+              "Kitchen-facing screens added cost, not value",
+              "Removed them to save budget"
+            ]
+          ]
+        },
+        {
+          "type": "tech",
+          "label": "Technical highlights",
+          "heading": "What makes it work",
+          "items": [
+            {
+              "value": "R120 mm",
+              "title": "A screen that bends",
+              "text": "Flexible LED panels curve tightly enough to wrap the ring's corners.",
+              "media": [
+                {
+                  "type": "image",
+                  "src": "assets/work/halo-ribbon/tech-bend.webp",
+                  "alt": "A flexible LED panel bent into a curve between two hands"
+                }
+              ]
+            },
+            {
+              "value": "P2.5mm & 1920 Hz",
+              "title": "Crisp up close",
+              "text": "Fine pixels and a fast refresh keep video sharp and flicker-free a few feet away.",
+              "media": [
+                {
+                  "type": "image",
+                  "src": "assets/work/halo-ribbon/tech-closeup.webp",
+                  "alt": "Close-up of the curved LED screen lit on a Halo, showing its pixel grid",
+                  "focus": "11.5% 70.7%"
+                }
+              ]
+            },
+            {
+              "value": "High CRI",
+              "title": "Light that flatters food",
+              "text": "True-colour LEDs behind a matte diffuser: no green cast, no glare.",
+              "media": [
+                {
+                  "type": "image",
+                  "src": "assets/work/halo-ribbon/tech-glow.webp",
+                  "alt": "An installed Halo showing Pick up here, with its warm light ring glowing underneath",
+                  "focus": "0% 72%"
+                }
+              ]
+            },
+            {
+              "value": "Locked",
+              "title": "Safe from hijacking",
+              "text": "Each media player is its own password-protected network, so only staff can change content.",
+              "media": [
+                {
+                  "type": "image",
+                  "src": "assets/work/halo-ribbon/tech-card.webp",
+                  "alt": "A receiving card inside Halo, wired with ribbon cables",
+                  "focus": "50% 21.5%"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "details",
+          "label": "Details",
+          "heading": "Where the hard work went",
+          "items": [
+            {
+              "media": {
+                "type": "image",
+                "src": "assets/work/halo-ribbon/detail-tuning.webp",
+                "alt": "Simon in the VISO workshop, tuning a Halo prototype from a laptop"
+              },
+              "title": "Making hardware and software talk",
+              "text": "Getting the media player, graphics cards and control software to work as one system took round after round of trial and error. It was the most important part of delivering Halo."
+            },
+            {
+              "media": {
+                "type": "image",
+                "src": "assets/work/halo-ribbon/detail-panels.webp",
+                "alt": "Halo with its top panels off, showing drivers, cards and wiring inside",
+                "focus": "0% 12.9%"
+              },
+              "title": "Fixed without taking it down",
+              "text": "The top surface lifts off in panels and screen modules swap out by hand, so a technician repairs Halo where it hangs while the store stays open."
+            },
+            {
+              "media": {
+                "type": "image",
+                "src": "assets/work/halo-ribbon/detail-cable.webp",
+                "alt": "An aircraft cable being threaded into the top of the Halo frame",
+                "focus": "50% 43.9%"
+              },
+              "title": "Hung on aircraft cables",
+              "text": "Rigid stems failed on uneven ceilings. Thin aircraft cables adapt to each site and almost disappear, so Halo seems to float."
+            }
+          ]
+        },
+        {
+          "type": "retro",
+          "finalsLabel": "In stores",
+          "finals": [
+            {
+              "src": "assets/work/halo-ribbon/halo-final-1.webp",
+              "alt": "Halo hanging over a pickup counter, its ring glowing underneath"
+            },
+            {
+              "src": "assets/work/halo-ribbon/halo-final-2.webp",
+              "alt": "Halo above a counter, playing a red promotion"
+            },
+            {
+              "src": "assets/work/halo-ribbon/halo-final-3.webp",
+              "alt": "Halo showing Pick up here over the order counter"
+            }
+          ],
+          "label": "Looking back",
+          "columns": [
+            {
+              "heading": "The issue",
+              "text": "Halo worked as a product, but looking after 600+ of them didn't scale. With no central connection, every content update and every repair check needed someone in the store."
+            },
+            {
+              "heading": "Opportunity: one dashboard for the fleet",
+              "text": "Connecting every Halo to a cloud dashboard would let head office run the whole fleet from one place.",
+              "points": [
+                {
+                  "term": "Push content",
+                  "text": "Send seasonal videos to every store at once."
+                },
+                {
+                  "term": "Group control",
+                  "text": "Schedule content by region or time zone."
+                },
+                {
+                  "term": "Remote monitoring",
+                  "text": "Spot failures early and send technicians where they're needed."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "nextLabel": "Continue to Ribbon"
+    },
+    {
+      "id": "ribbon",
+      "name": "Ribbon",
+      "summary": "A band of screen and light that runs along the walls and ceiling of flagship stores.",
+      "role": "Design & Development Lead",
+      "years": "2022–2024",
+      "blocks": [
+        {
+          "type": "split",
+          "label": "Overview",
+          "heading": "Media that moves through the store",
+          "body": [
+            "Ribbon is a screen for wayfinding and storytelling and a feature light at the same time. It's built from modules that link together, so it can follow any store's layout from ceiling to wall."
+          ],
+          "media": {
+            "type": "video",
+            "src": "assets/work/halo-ribbon/rb-overview.mp4",
+            "label": "Video: Ribbon running along the ceiling of a Tim Hortons flagship store",
+            "focus": "39.53% 0%",
+            "height": 328
+          }
+        },
+        {
+          "type": "stats",
+          "label": "Highlights",
+          "gap": 20,
+          "columns": 4,
+          "items": [
+            {
+              "value": "3",
+              "text": "Flagship stores in Canada"
+            },
+            {
+              "value": "3 years",
+              "text": "From sketch to install"
+            },
+            {
+              "value": "3",
+              "text": "Module types with modular lengths"
+            },
+            {
+              "value": "0",
+              "text": "VISO staff needed on site to install"
+            }
+          ]
+        },
+        {
+          "type": "split",
+          "label": "The brief",
+          "heading": "A centrepiece for the busiest stores",
+          "body": [
+            "After Halo was approved, Tim Hortons asked for something more immersive for its flagship stores: a flowing shape that wraps guests in the brand. Every store is different, so it had to adapt to each one. I led the project."
+          ],
+          "media": {
+            "type": "image",
+            "src": "assets/work/halo-ribbon/rb-concept.webp",
+            "alt": "A Tim Hortons storefront at night in falling snow, its red script sign glowing",
+            "focus": "50% 100%",
+            "height": 329
+          },
+          "reverse": true
+        },
+        {
+          "type": "cards",
+          "label": "Goals",
+          "heading": "From a product to a system",
+          "columns": 5,
+          "items": [
+            {
+              "title": "Wrap the space",
+              "text": "Turn corners and carry content across ceiling and wall."
+            },
+            {
+              "title": "Fit any floor plan",
+              "text": "No re-engineering and special install requirements for each new store."
+            },
+            {
+              "title": "Belong with Halo",
+              "text": "Same light, similar design language, same architecture underneath."
+            },
+            {
+              "title": "Install without us",
+              "text": "Simple enough for any contractor to put up."
+            },
+            {
+              "title": "Precision tolerance & field adjustability",
+              "text": "A millimetre-level fit, with room to adjust on site."
+            }
+          ]
+        },
+        {
+          "type": "tech",
+          "label": "Technical highlights",
+          "heading": "What makes it work",
+          "items": [
+            {
+              "value": "5 × 6 in",
+              "title": "A slim profile",
+              "text": "Compact enough to read as part of the bulkhead, not an add-on.",
+              "media": [
+                {
+                  "type": "image",
+                  "src": "assets/work/halo-ribbon/rb-profile-1.webp",
+                  "alt": "End view of a Ribbon module, showing its slim channel profile"
+                },
+                {
+                  "type": "image",
+                  "src": "assets/work/halo-ribbon/rb-profile-2.webp",
+                  "alt": "A full-length Ribbon module on the workbench"
+                }
+              ]
+            },
+            {
+              "value": "3",
+              "title": "Module types",
+              "text": "Base and extension modules, sized to the screen’s pixel grid, adjustable to any site conditions.",
+              "media": [
+                {
+                  "type": "image",
+                  "src": "assets/work/halo-ribbon/rb-modules.webp",
+                  "alt": "Ribbon base and extension modules laid out on the workshop floor",
+                  "focus": "48.1% 67.9%"
+                }
+              ]
+            },
+            {
+              "value": "Linear",
+              "title": "Power that scales",
+              "text": "Every base module carries its own drivers, so power grows evenly with length.",
+              "media": [
+                {
+                  "type": "image",
+                  "src": "assets/work/halo-ribbon/rb-drivers.webp",
+                  "alt": "Ribbon modules opened up, with their LED strips, drivers and screen panels",
+                  "focus": "32% 68.34%"
+                }
+              ]
+            },
+            {
+              "value": "Remote",
+              "title": "A bigger brain",
+              "text": "A remote video controller drives any size of screen without lag.",
+              "media": [
+                {
+                  "type": "image",
+                  "src": "assets/work/halo-ribbon/rb-controller.webp",
+                  "alt": "The remote video controller that drives Ribbon",
+                  "focus": "50.6% 0%"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "details",
+          "label": "Details",
+          "heading": "Where the hard work went",
+          "items": [
+            {
+              "media": {
+                "type": "image",
+                "src": "assets/work/halo-ribbon/rb-premium.webp",
+                "alt": "A Ribbon ceiling run with lit corner modules, assembled on the workshop floor",
+                "focus": "28.76% 61.86%"
+              },
+              "title": "Premium look with standard parts",
+              "text": "Custom-shaped screens would have blown the budget. I kept the screen on the ceiling with standard modules and corner pieces, and let a matching light carry the line down the walls."
+            },
+            {
+              "media": {
+                "type": "image",
+                "src": "assets/work/halo-ribbon/rb-sleeve.webp",
+                "alt": "Telescoping end sleeves lined up on a crate",
+                "focus": "100% 51.4%"
+              },
+              "title": "Fits imperfect walls",
+              "text": "A sliding sleeve at each end of a run takes up the last few millimetres, so Ribbon fits real bulkheads with nothing custom-made."
+            },
+            {
+              "media": {
+                "type": "image",
+                "src": "assets/work/halo-ribbon/rb-backplate.webp",
+                "alt": "Two installers fixing the curved Ribbon backplate to the bulkhead",
+                "focus": "57.5% 55.2%"
+              },
+              "title": "Mount the frame, then the screen",
+              "text": "Installers fix a light backplate first; interlocking latches then guide each heavy module into place. No one from VISO needs to be on site."
+            }
+          ]
+        },
+        {
+          "type": "retro",
+          "finalsLabel": "In stores",
+          "finals": [
+            {
+              "src": "assets/work/halo-ribbon/rb-final-1.webp",
+              "alt": "Ribbon running along a store ceiling over the counter"
+            },
+            {
+              "src": "assets/work/halo-ribbon/rb-final-2.webp",
+              "alt": "Ribbon wrapping a bulkhead above the service counter"
+            },
+            {
+              "src": "assets/work/halo-ribbon/rb-final-3.webp",
+              "alt": "Ribbon curving around a ceiling corner in red"
+            }
+          ],
+          "label": "Looking back",
+          "columns": [
+            {
+              "heading": "The issue",
+              "text": "Buyers paying a premium struggled to picture how abstract modules would look in their own store. And because every layout was unique, working out each Ribbon by hand slowed down both manufacturing and content."
+            },
+            {
+              "heading": "Opportunity: a configurator",
+              "text": "An app that reads each store's plans and site scan could serve sales, content and engineering at once.",
+              "points": [
+                {
+                  "term": "AR preview",
+                  "text": "Show the configured Ribbon, with content playing, in the real space."
+                },
+                {
+                  "term": "Auto parts list",
+                  "text": "Work out every module and fitting from the store's drawings."
+                },
+                {
+                  "term": "Ready-sized content",
+                  "text": "Export the exact screen size so artwork fits first time."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "nextLabel": "Back to Halo"
+    }
+  ],
+  "close": {
+    "label": "Reflection",
+    "heading": "Client satisfaction isn't the same as design success",
+    "body": [
+      "Tim Hortons was happy with the hardware, but I never got the data to know whether Halo and Ribbon did what they were designed to do. Did they lift engagement for customers? Did they make work easier for staff? Next time I'd plan to measure that from the start, if circumstances align."
+    ]
+  },
+  "legal": [
+    "Project carried out at VISO Inc. All intellectual property and technical drawings belong to VISO Inc. Sensitive proprietary data and identifiers have been redacted.",
+    "Digital content shown courtesy of Tim Hortons and belongs to Tim Hortons."
+  ]
+}

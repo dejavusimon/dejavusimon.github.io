@@ -1,0 +1,300 @@
+{
+  "$schema": "work.schema.json",
+  "version": 1,
+  "slug": "your-work",
+  "section": "physical",
+  "card": {
+    "slot": 2,
+    "title": "Work name",
+    "client": "Client × Studio",
+    "highlight": "One-line result, e.g. Sold in 40 stores",
+    "sketch": "assets/work/your-work-sketch.webp",
+    "sketchAlt": "Work name, ink sketch",
+    "marker": "assets/work/your-work-marker.webp"
+  },
+  "head": {
+    "kicker": "Client × Studio",
+    "title": "Work name",
+    "lede": "What it is in one sentence. Why it mattered, or what it changed, in one or two more.",
+    "gap": 12,
+    "facts": [
+      {
+        "label": "Client",
+        "value": "Who it was for"
+      },
+      {
+        "label": "Role",
+        "value": "Your role"
+      },
+      {
+        "label": "Timeline",
+        "value": "2023–2024"
+      },
+      {
+        "label": "Reach",
+        "value": "Where it ended up"
+      }
+    ],
+    "heroes": [
+      {
+        "type": "image",
+        "src": "assets/work/your-work/hero.webp",
+        "alt": "The finished product in use",
+        "wide": true
+      }
+    ]
+  },
+  "parts": [
+    {
+      "id": "main",
+      "name": "Work name",
+      "summary": "One sentence on what the product is.",
+      "role": "Your role",
+      "years": "2023–2024",
+      "blocks": [
+        {
+          "type": "split",
+          "label": "Overview",
+          "heading": "The idea in a few words",
+          "body": [
+            "Two to four sentences: what it is, who uses it, and the one thing that makes it different."
+          ],
+          "media": {
+            "type": "video",
+            "src": "assets/work/your-work/overview.mp4",
+            "label": "Video: the product in use",
+            "height": 294
+          }
+        },
+        {
+          "type": "stats",
+          "label": "Highlights",
+          "gap": 20,
+          "columns": 4,
+          "items": [
+            {
+              "value": "40",
+              "text": "Stores"
+            },
+            {
+              "value": "2 years",
+              "text": "From sketch to launch"
+            },
+            {
+              "value": "3",
+              "text": "Prototypes"
+            },
+            {
+              "value": "1",
+              "text": "Thing reused later"
+            }
+          ]
+        },
+        {
+          "type": "split",
+          "reverse": true,
+          "label": "The brief",
+          "heading": "What the client asked for",
+          "body": [
+            "The situation, the ask, and the constraint that made it hard."
+          ],
+          "media": {
+            "type": "image",
+            "src": "assets/work/your-work/context.webp",
+            "alt": "Where the product lives",
+            "height": 371
+          }
+        },
+        {
+          "type": "cards",
+          "label": "Goals",
+          "heading": "What it had to do",
+          "columns": 3,
+          "items": [
+            {
+              "title": "Goal one",
+              "text": "One short line."
+            },
+            {
+              "title": "Goal two",
+              "text": "One short line."
+            },
+            {
+              "title": "Goal three",
+              "text": "One short line."
+            }
+          ]
+        },
+        {
+          "type": "steps",
+          "label": "Process",
+          "heading": "From sketch to shelf",
+          "items": [
+            {
+              "title": "Explore",
+              "text": "One line on what you tried."
+            },
+            {
+              "title": "Decide",
+              "text": "One line on what you chose and why."
+            },
+            {
+              "title": "Test",
+              "text": "One line on what testing showed."
+            },
+            {
+              "title": "Ship",
+              "text": "One line on how it launched."
+            }
+          ],
+          "strip": [
+            {
+              "type": "image",
+              "src": "assets/work/your-work/sketches.webp",
+              "alt": "Early sketches of the form options",
+              "wide": true,
+              "contain": true
+            },
+            {
+              "type": "image",
+              "src": "assets/work/your-work/prototype.webp",
+              "alt": "A prototype on the workbench",
+              "wide": true
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "label": "Iterations",
+          "heading": "What testing changed",
+          "gap": 20,
+          "header": [
+            "We found",
+            "So we"
+          ],
+          "rows": [
+            [
+              "A problem testing showed",
+              "What you changed"
+            ],
+            [
+              "Another problem",
+              "Another change"
+            ]
+          ]
+        },
+        {
+          "type": "tech",
+          "label": "Technical highlights",
+          "heading": "What makes it work",
+          "items": [
+            {
+              "value": "2 mm",
+              "title": "A key spec",
+              "text": "Why the number matters.",
+              "media": [
+                {
+                  "type": "image",
+                  "src": "assets/work/your-work/tech-1.webp",
+                  "alt": "Close-up of the detail"
+                }
+              ]
+            },
+            {
+              "value": "IP65",
+              "title": "Another spec",
+              "text": "Why it matters.",
+              "media": [
+                {
+                  "type": "image",
+                  "src": "assets/work/your-work/tech-2a.webp",
+                  "alt": "View one"
+                },
+                {
+                  "type": "image",
+                  "src": "assets/work/your-work/tech-2b.webp",
+                  "alt": "View two"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "details",
+          "label": "Details",
+          "heading": "Where the hard work went",
+          "items": [
+            {
+              "media": {
+                "type": "image",
+                "src": "assets/work/your-work/detail-1.webp",
+                "alt": "A detail worth showing"
+              },
+              "title": "A hard problem",
+              "text": "How you solved it, in one or two lines."
+            },
+            {
+              "media": {
+                "type": "image",
+                "src": "assets/work/your-work/detail-2.webp",
+                "alt": "Another detail"
+              },
+              "title": "Another hard problem",
+              "text": "How you solved it."
+            }
+          ]
+        },
+        {
+          "type": "retro",
+          "finalsLabel": "In stores",
+          "finals": [
+            {
+              "src": "assets/work/your-work/final-1.webp",
+              "alt": "Final product shot one"
+            },
+            {
+              "src": "assets/work/your-work/final-2.webp",
+              "alt": "Final product shot two"
+            },
+            {
+              "src": "assets/work/your-work/final-3.webp",
+              "alt": "Final product shot three"
+            }
+          ],
+          "label": "Looking back",
+          "columns": [
+            {
+              "heading": "The issue",
+              "text": "What still didn't work, once it shipped."
+            },
+            {
+              "heading": "Opportunity: the next step",
+              "text": "What you'd build next to fix it.",
+              "points": [
+                {
+                  "term": "Point one",
+                  "text": "One line."
+                },
+                {
+                  "term": "Point two",
+                  "text": "One line."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "close": {
+    "label": "Reflection",
+    "heading": "The lesson, as one sentence",
+    "body": [
+      "Two or three sentences on what you learned and what you'd do differently."
+    ]
+  },
+  "legal": [
+    "Project carried out at <Company>. All intellectual property belongs to <Company>. Sensitive proprietary data has been redacted.",
+    "Second line if needed, e.g. client content shown courtesy of <Client>."
+  ]
+}

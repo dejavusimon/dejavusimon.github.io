@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "work.schema.json",
+  "title": "Portfolio project page",
+  "description": "One project page on dejavusimon.com, built the way Halo & Ribbon is built. Render it with: python3 tools/work_json.py render works/<slug>.json",
+  "type": "object",
+  "required": ["slug", "section", "card", "head", "parts"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "version": { "const": 1 },
+    "slug": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The page address: /<section>/<slug>. Must match the cover sketch's data-slug in the grid." },
+    "section": { "enum": ["physical", "digital", "frames"], "description": "Which section card shows this work. Digital pages are dark with light-grey buttons." },
+    "card": {
+      "type": "object",
+      "description": "The work's cover in the grid (already in index.html; kept here so the page and its card stay together).",
+      "required": ["title", "sketch"],
+      "additionalProperties": false,
+      "properties": {
+        "slot": { "type": "integer", "minimum": 1, "description": "Which grid card (1 = top left) carries this work." },
+        "title": { "type": "string" },
+        "client": { "type": ["string", "null"] },
+        "highlight": { "type": ["string", "null"], "description": "One-line result under the client, e.g. 'Installed in 600+ stores across Canada'." },
+        "sketch": { "type": "string", "description": "Ink sketch, 1000 × 1000 webp." },
+        "sketchAlt": { "type": "string", "description": "Starts with the work's name, then a comma: the text before the comma names the work on Previous / Next buttons." },
+        "marker": { "type": ["string", "null"], "description": "Marker render shown on hover, 1000 × 1000 webp." },
+        "colors": { "type": "array", "items": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }, "minItems": 2, "maxItems": 2, "description": "The grid card's two background colours (only for the work that owns the card slot)." }
+      }
+    },
+    "head": {
+      "type": "object",
+      "description": "The title card at the top of the page.",
+      "required": ["kicker", "title", "lede", "facts", "heroes"],
+      "additionalProperties": false,
+      "properties": {
+        "kicker": { "type": "string", "description": "Small line above the title, e.g. 'Tim Hortons × VISO'." },
+        "title": { "type": "string" },
+        "lede": { "type": "string", "description": "Two or three sentences: what it is and why it mattered." },
+        "gap": { "$ref": "#/$defs/px" },
+        "facts": { "type": "array", "items": { "type": "object", "required": ["label", "value"], "additionalProperties": false, "properties": { "label": { "type": "string" }, "value": { "type": "string" } } }, "description": "Client, Role, Timeline, Reach… four reads best." },
+        "heroes": { "type": "array", "items": { "$ref": "#/$defs/media" }, "minItems": 1, "description": "Hero pictures. With two parts, one per part (wide)." }
+      }
+    },
+    "switchLabel": { "type": "string", "description": "Screen-reader name of the part switch (only used with two or more parts)." },
+    "parts": {
+      "type": "array",
+      "minItems": 1,
+      "description": "One part = a plain case study. Two or more = the Halo / Ribbon switch at the top, the card flip between parts, and a 'Continue to …' button at the end of each part.",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "summary", "blocks"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+          "name": { "type": "string" },
+          "summary": { "type": "string", "description": "One sentence under the part name." },
+          "role": { "type": "string" },
+          "years": { "type": "string" },
+          "nextLabel": { "type": "string", "description": "Text on the button at the end of the part. Default: 'Continue to <next part>', or 'Back to <first part>' on the last one." },
+          "blocks": { "type": "array", "items": { "$ref": "#/$defs/block" } }
+        }
+      }
+    },
+    "close": {
+      "type": "object",
+      "description": "The reflection card after the parts.",
+      "required": ["label", "heading", "body"],
+      "additionalProperties": false,
+      "properties": { "label": { "type": "string" }, "heading": { "type": "string" }, "body": { "type": "array", "items": { "type": "string" } } }
+    },
+    "legal": { "type": "array", "items": { "type": "string" }, "maxItems": 2, "description": "One or two lines, centred above the Previous / Next buttons." }
+  },
+  "$defs": {
+    "px": { "type": "number", "minimum": 0, "description": "Design pixels at 100%; the page scales them (90% on desktop)." },
+    "media": {
+      "type": "object",
+      "required": ["type", "src"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "enum": ["image", "video"] },
+        "src": { "type": "string", "description": "assets/work/<slug>/<name>.webp or .mp4. Videos play only while on screen, muted and looping." },
+        "alt": { "type": "string", "description": "Images: what the picture shows." },
+        "label": { "type": "string", "description": "Videos: 'Video: …' describing what plays." },
+        "focus": { "type": "string", "pattern": "^\\d+(\\.\\d+)?% \\d+(\\.\\d+)?%$", "description": "Crop focus 'x% y%' (object-position)." },
+        "height": { "$ref": "#/$defs/px" },
+        "wide": { "type": "boolean", "description": "Spans the full width of its row." },
+        "contain": { "type": "boolean", "description": "Shows the whole picture instead of cropping (drawings, diagrams)." }
+      }
+    },
+    "titled": {
+      "type": "object",
+      "required": ["title", "text"],
+      "additionalProperties": false,
+      "properties": { "title": { "type": "string" }, "text": { "type": "string" } }
+    },
+    "block": {
+      "type": "object",
+      "required": ["type"],
+      "oneOf": [
+        { "description": "Text beside a picture or video. reverse puts the picture on the left.",
+          "properties": { "type": { "const": "split" }, "label": { "type": "string" }, "heading": { "type": "string" }, "body": { "type": "array", "items": { "type": "string" } }, "media": { "$ref": "#/$defs/media" }, "reverse": { "type": "boolean" } },
+          "required": ["type", "label", "heading", "body", "media"], "additionalProperties": false },
+        { "description": "Big numbers with a short line each.",
+          "properties": { "type": { "const": "stats" }, "label": { "type": "string" }, "heading": { "type": "string" }, "gap": { "$ref": "#/$defs/px" }, "columns": { "type": "integer", "minimum": 1 },
+                          "items": { "type": "array", "items": { "type": "object", "required": ["value", "text"], "additionalProperties": false, "properties": { "value": { "type": "string" }, "text": { "type": "string" } } } } },
+          "required": ["type", "label", "items"], "additionalProperties": false },
+        { "description": "Small cards: goals, principles, constraints.",
+          "properties": { "type": { "const": "cards" }, "label": { "type": "string" }, "heading": { "type": "string" }, "gap": { "$ref": "#/$defs/px" }, "columns": { "type": "integer", "minimum": 1 }, "items": { "type": "array", "items": { "$ref": "#/$defs/titled" } } },
+          "required": ["type", "label", "heading", "items"], "additionalProperties": false },
+        { "description": "Numbered process steps (01, 02… added for you), with an optional strip of pictures below.",
+          "properties": { "type": { "const": "steps" }, "label": { "type": "string" }, "heading": { "type": "string" }, "gap": { "$ref": "#/$defs/px" }, "items": { "type": "array", "items": { "$ref": "#/$defs/titled" } }, "strip": { "type": "array", "items": { "$ref": "#/$defs/media" } } },
+          "required": ["type", "label", "heading", "items"], "additionalProperties": false },
+        { "description": "Two-column table, e.g. 'We found' / 'So we'.",
+          "properties": { "type": { "const": "table" }, "label": { "type": "string" }, "heading": { "type": "string" }, "gap": { "$ref": "#/$defs/px" }, "header": { "type": "array", "items": { "type": "string" } }, "rows": { "type": "array", "items": { "type": "array", "items": { "type": "string" } } } },
+          "required": ["type", "label", "heading", "header", "rows"], "additionalProperties": false },
+        { "description": "Technical highlights: a spec value, a title, a line, and one picture (or two side by side).",
+          "properties": { "type": { "const": "tech" }, "label": { "type": "string" }, "heading": { "type": "string" }, "gap": { "$ref": "#/$defs/px" },
+                          "items": { "type": "array", "items": { "type": "object", "required": ["value", "title", "text", "media"], "additionalProperties": false, "properties": { "value": { "type": "string" }, "title": { "type": "string" }, "text": { "type": "string" }, "media": { "type": "array", "items": { "$ref": "#/$defs/media" }, "minItems": 1, "maxItems": 2 } } } } },
+          "required": ["type", "label", "heading", "items"], "additionalProperties": false },
+        { "description": "Picture cards with a title and a line: where the hard work went.",
+          "properties": { "type": { "const": "details" }, "label": { "type": "string" }, "heading": { "type": "string" }, "gap": { "$ref": "#/$defs/px" },
+                          "items": { "type": "array", "items": { "type": "object", "required": ["media", "title", "text"], "additionalProperties": false, "properties": { "media": { "$ref": "#/$defs/media" }, "title": { "type": "string" }, "text": { "type": "string" } } } } },
+          "required": ["type", "label", "heading", "items"], "additionalProperties": false },
+        { "description": "The black closing block: final product shots (tap to enlarge on phones), then 'Looking back' columns.",
+          "properties": { "type": { "const": "retro" }, "finalsLabel": { "type": "string" }, "finals": { "type": "array", "items": { "type": "object", "required": ["src", "alt"], "additionalProperties": false, "properties": { "src": { "type": "string" }, "alt": { "type": "string" } } } }, "label": { "type": "string" },
+                          "columns": { "type": "array", "items": { "type": "object", "required": ["heading", "text"], "additionalProperties": false, "properties": { "heading": { "type": "string" }, "text": { "type": "string" }, "points": { "type": "array", "items": { "type": "object", "required": ["term", "text"], "additionalProperties": false, "properties": { "term": { "type": "string" }, "text": { "type": "string" } } } } } } } },
+          "required": ["type", "finalsLabel", "finals", "label", "columns"], "additionalProperties": false }
+      ]
+    }
+  }
+}
