@@ -1,0 +1,364 @@
+{
+  "$schema": "work.schema.json",
+  "version": 1,
+  "slug": "goodeat",
+  "section": "digital",
+  "card": {
+    "slot": 3,
+    "title": "GoodEat",
+    "client": "Personal project",
+    "highlight": "Used every day at home, now in testing with other families (one in mainland China)",
+    "sketch": "assets/work/goodeat-sketch.webp",
+    "sketchAlt": "GoodEat, white ink sketch",
+    "marker": "assets/work/goodeat-render.webp"
+  },
+  "head": {
+    "kicker": "Personal project",
+    "title": "GoodEat",
+    "lede": "Heritage languages fade within a generation or two, and when the cook or the restaurant is gone, so is the dish. GoodEat is a family food journal for multilingual homes: Grandma's recipes and favourite restaurant meals in one shared book, in every family member's language.",
+    "gap": 12,
+    "facts": [
+      {
+        "label": "Client",
+        "value": "Personal project"
+      },
+      {
+        "label": "Role",
+        "value": "Founder, designer & sole developer"
+      },
+      {
+        "label": "Timeline",
+        "value": "Aug 2026 – present · iOS app in 2027"
+      },
+      {
+        "label": "Reach",
+        "value": "Daily use at home · testing with other families"
+      }
+    ],
+    "heroes": [
+      {
+        "type": "image",
+        "src": "assets/work/goodeat/hero.webp",
+        "alt": "GoodEat open on a phone, showing the shared family food book",
+        "wide": true
+      }
+    ]
+  },
+  "parts": [
+    {
+      "id": "goodeat",
+      "name": "GoodEat",
+      "summary": "A bilingual family journal for home cooking and eating out.",
+      "role": "Founder · designer & developer",
+      "years": "2026 – present",
+      "blocks": [
+        {
+          "type": "split",
+          "label": "Overview",
+          "heading": "Multilingual household, one food journal",
+          "body": [
+            "It started as a log my wife and I use every day. The aim is a journal for multilingual households first, then for anyone who loves food.",
+            "What sets it apart: home cooking and eating out live in one shared book, with a game layer on top (badges, a food map, a spin wheel) that makes it fun to come back to."
+          ],
+          "media": {
+            "type": "video",
+            "src": "assets/work/goodeat/overview.mp4",
+            "label": "Video: moving through GoodEat on a phone, from the home screen to a recipe",
+            "height": 371,
+            "contain": true
+          }
+        },
+        {
+          "type": "stats",
+          "label": "Highlights",
+          "gap": 20,
+          "columns": 4,
+          "items": [
+            {
+              "value": "2",
+              "text": "Languages: every screen in 中文 and English"
+            },
+            {
+              "value": "2",
+              "text": "Sections in one book: 上厨房 home cooking and 下馆子 eating out"
+            },
+            {
+              "value": "14",
+              "text": "Achievement badges, plus one hidden"
+            },
+            {
+              "value": "165",
+              "text": "Tests and commits, as of Nov 2026"
+            }
+          ]
+        },
+        {
+          "type": "split",
+          "reverse": true,
+          "label": "The brief",
+          "heading": "Keep her recipes, so I can cook them",
+          "body": [
+            "There was no client: I built it for my own household. My wife logs most of our recipes, and I wanted them kept, with steps and photos, so I could cook them myself. We also wanted a record of the meals we eat out.",
+            "The hard part: it runs on Google Apps Script so the data stays in our own Google Drive. Apps Script runs the app inside a sandboxed frame that blocks many phone features, such as vibration."
+          ],
+          "media": {
+            "type": "image",
+            "src": "assets/work/goodeat/context.webp",
+            "alt": "A recipe page in GoodEat: ingredients, then steps with photos",
+            "height": 371,
+            "contain": true
+          }
+        },
+        {
+          "type": "cards",
+          "label": "Goals",
+          "heading": "What it had to do",
+          "columns": 3,
+          "items": [
+            {
+              "title": "Cookable recipes",
+              "text": "Ingredients, steps with photos, and a cook mode with one step per card."
+            },
+            {
+              "title": "Two languages",
+              "text": "Every label switches between 中文 and English; what people write stays as written."
+            },
+            {
+              "title": "Eating out too",
+              "text": "Place, city, a map of meals, and each person's own ranking."
+            },
+            {
+              "title": "On both our phones",
+              "text": "One link, saved to the home screen on Android and iPhone, with no login."
+            },
+            {
+              "title": "Our own data",
+              "text": "Everything is stored in our own Google Drive."
+            },
+            {
+              "title": "Fun to come back to",
+              "text": "Badges, a spin wheel for tonight's dinner, and a hidden snake game."
+            }
+          ]
+        },
+        {
+          "type": "steps",
+          "label": "Process",
+          "heading": "From a log for two to a home for families",
+          "items": [
+            {
+              "title": "Build for two",
+              "text": "A web app on Google Apps Script, with Google Sheets as the database and Drive for photos, saved to both our home screens."
+            },
+            {
+              "title": "Add English",
+              "text": "A 中文 / English switch covering every screen."
+            },
+            {
+              "title": "Rebuild as 2.0",
+              "text": "Screen by screen, starting with the home page, in a Stardew Valley-style pixel look."
+            },
+            {
+              "title": "Open to other households",
+              "text": "One deployment with separate data for each family, invite links and a community hub."
+            },
+            {
+              "title": "Add AI tools",
+              "text": "Recipe import from 小红书 text or screenshots, and the cookware each step needs, with Google Gemini."
+            },
+            {
+              "title": "Test with other families",
+              "text": "First-visit tip cards guide each invited household."
+            }
+          ],
+          "strip": [
+            {
+              "type": "image",
+              "src": "assets/work/goodeat/process-1.webp",
+              "alt": "The first version of GoodEat, before the pixel redesign",
+              "wide": true,
+              "contain": true
+            },
+            {
+              "type": "image",
+              "src": "assets/work/goodeat/process-2.webp",
+              "alt": "The 2.0 home screen in its pixel style",
+              "wide": true,
+              "contain": true
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "label": "Iterations",
+          "heading": "What daily use changed",
+          "gap": 20,
+          "header": [
+            "We found",
+            "So we"
+          ],
+          "rows": [
+            [
+              "The photo grid went blank in Safari after a few loads: Drive was rate-limiting thumbnails",
+              "Stored a small 64 px thumbnail for each dish in the sheet itself"
+            ],
+            [
+              "Settings reset whenever the iPhone app reopened, because iOS treats the frame's storage as temporary",
+              "Kept settings in the outer home-screen page instead"
+            ],
+            [
+              "Star ratings bunched at 4 and 5",
+              "Added head-to-head ranking, with a separate order for each person"
+            ],
+            [
+              "The home screen felt cluttered",
+              "Moved the fridge board and the family invite into small medallions"
+            ],
+            [
+              "Invited families couldn't see recipe photos",
+              "Shared the photo files and added fallback image sources"
+            ],
+            [
+              "New families briefly saw our family's dishes on launch",
+              "Cached each household's data separately"
+            ]
+          ]
+        },
+        {
+          "type": "tech",
+          "label": "Technical highlights",
+          "heading": "What makes it work",
+          "items": [
+            {
+              "value": "64 px",
+              "title": "Thumbnails in the sheet",
+              "text": "Each dish stores a tiny thumbnail as text, so the photo grid loads without asking Drive.",
+              "media": [
+                {
+                  "type": "image",
+                  "src": "assets/work/goodeat/tech-thumbnails.webp",
+                  "alt": "The dish photo grid, loaded from thumbnails kept in the sheet",
+                  "contain": true
+                }
+              ]
+            },
+            {
+              "value": "8 shelves",
+              "title": "A fridge that sorts itself",
+              "text": "Keyword rules put each ingredient on one of eight shelves, and manual moves are remembered.",
+              "media": [
+                {
+                  "type": "image",
+                  "src": "assets/work/goodeat/tech-fridge.webp",
+                  "alt": "The fridge board with ingredients sorted onto shelves",
+                  "contain": true
+                }
+              ]
+            },
+            {
+              "value": "6 screenshots",
+              "title": "Smart import",
+              "text": "Gemini turns 小红书 share text, or up to six screenshots, into a draft recipe to check before saving.",
+              "media": [
+                {
+                  "type": "image",
+                  "src": "assets/work/goodeat/tech-import.webp",
+                  "alt": "A draft recipe made from imported screenshots, ready to check",
+                  "contain": true
+                }
+              ]
+            },
+            {
+              "value": "~11,400 lines",
+              "title": "A one-file front end",
+              "text": "The whole interface, pixel font and art included, lives in a single HTML file.",
+              "media": [
+                {
+                  "type": "image",
+                  "src": "assets/work/goodeat/loading.webp",
+                  "alt": "GoodEat's loading screen: a row of pixel foods and a snake above 正在载入… (loading)",
+                  "contain": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "details",
+          "label": "Details",
+          "heading": "Where the hard work went",
+          "items": [
+            {
+              "media": {
+                "type": "image",
+                "src": "assets/work/goodeat/detail-homescreen.webp",
+                "alt": "GoodEat saved to an iPhone home screen, opening like a native app",
+                "contain": true
+              },
+              "title": "A web app that behaves like a phone app",
+              "text": "A small home-screen page on GitHub Pages wraps the app, keeping settings, screen-awake, tilt sensing and keyboard sizing working on iPhone."
+            },
+            {
+              "media": {
+                "type": "image",
+                "src": "assets/work/goodeat/detail-households.webp",
+                "alt": "Visiting another family's kitchen in read-only mode",
+                "contain": true
+              },
+              "title": "Many families, one server",
+              "text": "Each household gets its own data and invite key. Our own household can be locked, and you can visit a friend's kitchen read-only."
+            },
+            {
+              "media": {
+                "type": "image",
+                "src": "assets/work/goodeat/community.webp",
+                "alt": "The community view: family bubbles floating on a dark pixel canvas under a wooden GoodEat sign",
+                "contain": true
+              },
+              "title": "The community view",
+              "text": "A pixel canvas of floating bubbles, each sized by a family's recipe count and moved by tilting the phone; linked families drift together."
+            },
+            {
+              "media": {
+                "type": "image",
+                "src": "assets/work/goodeat/detail-cook.webp",
+                "alt": "Cook mode: one step on a card, with its photo and the cookware it needs",
+                "contain": true
+              },
+              "title": "Cook mode",
+              "text": "One swipeable card per step, with the step's photo, the cookware it needs, and a pixel firework when you finish."
+            }
+          ]
+        },
+        {
+          "type": "retro",
+          "finalsLabel": "In daily use",
+          "finals": [
+            {
+              "src": "assets/work/goodeat/final-1.webp",
+              "alt": "GoodEat in use at home"
+            },
+            {
+              "src": "assets/work/goodeat/final-2.webp",
+              "alt": "GoodEat in use at home"
+            },
+            {
+              "src": "assets/work/goodeat/final-3.webp",
+              "alt": "GoodEat in use at home"
+            }
+          ],
+          "label": "Looking back",
+          "columns": [
+            {
+              "heading": "Where it stands",
+              "text": "GoodEat is a working prototype, in daily use by our household and in testing with other families. Running on Apps Script inside a sandboxed frame, it can't vibrate on iPhone or send true push notifications. Every household's data also sits in my own Google Drive, which rules out releasing it to real users on the App Store."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "legal": [
+    "Personal project, designed and developed by Simon Su."
+  ]
+}
