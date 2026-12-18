@@ -57,6 +57,7 @@ video.pj-media { background: var(--pj-dark); }
 .pj-facts span:first-child { font: 600 12px/1.2 var(--font-text); letter-spacing: .12em; text-transform: uppercase; color: #6b6b6b; }
 .pj-facts span:last-child { font-size: 16px; line-height: 1.45; }
 .pj-heroes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.pj-heroes > :only-child { grid-column: 1 / -1; }   /* one part, one hero: it takes the whole row */
 
 /* switch */
 .pj-switch { display: flex; justify-content: center; padding: 12px 0; }
@@ -98,6 +99,7 @@ video.pj-media { background: var(--pj-dark); }
 .pj-steps i { font: normal 700 13px/1 var(--font-display); color: var(--pj-amber); }
 .pj-steps b { font: 700 17px/1.25 var(--font-display); }
 .pj-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.pj-strip > :only-child { grid-column: 1 / -1; }   /* a single strip picture spans the row */
 
 .pj-table > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; padding: 14px 0; border-bottom: 1px solid var(--pj-line); font-size: 15.5px; line-height: 1.5; }
 .pj-table > div > span:first-child { color: #444; }
@@ -170,6 +172,19 @@ video.pj-media { background: var(--pj-dark); }
 /* Digital: the buttons wear the Digital section card's colours, light grey with dark type */
 [data-mode="digital"] .pj-nextwork { background: #eeeeee; color: #1b1b1b; box-shadow: inset 0 0 0 1px rgba(0,0,0,.1); }
 [data-mode="digital"] .pj-nextwork-k { color: rgba(0,0,0,.5); }
+
+/* Interfaces pages: the same template on the black page. Tiles step up from the card, dark tiles step down. */
+[data-mode="digital"] .pj { --pj-amber: #e3a54a; --pj-tile: #262626; --pj-dark: #0f0f0f; --pj-line: #333333; --pj-slot: #3a3a3a; }
+[data-mode="digital"] .pj-lede, [data-mode="digital"] .pj-body, [data-mode="digital"] .pj-parthead p { color: #c4c4c4; }
+[data-mode="digital"] .pj-small, [data-mode="digital"] .pj-table > div > span:first-child,
+[data-mode="digital"] .pj-tech > div > span, [data-mode="digital"] .pj-details span, [data-mode="digital"] .pj-cards span { color: #a8a8a8; }
+[data-mode="digital"] .pj-facts span:first-child, [data-mode="digital"] .pj-table > div:first-child > span,
+[data-mode="digital"] .pj-slot, [data-mode="digital"] .pj-legal { color: #8f8f8f; }
+[data-mode="digital"] .pj-media { background: #2a2a2a; }
+[data-mode="digital"] .pj-media.is-contain { background: #1b1b1b; border-color: #333333; }
+[data-mode="digital"] .pj-pill.is-years { background: #eeeeee; color: #1b1b1b; }
+[data-mode="digital"] .pj-switch button[aria-pressed="true"] { color: #1b1b1b; }
+[data-mode="digital"] .pj-switch-thumb, [data-mode="digital"] .pj-switch:not(.is-ready) button[aria-pressed="true"] { background: #eeeeee; }
 /* going work to work: both pages travel as cards (a tinted ring and a hairline around the whole
    page), and the ring stays on the new page until its pictures are in, then fades away */
 .work-sheet { --frame-tint: rgba(0,0,0,.04); --frame-line: rgba(0,0,0,.16); --frame-gap: 14px;

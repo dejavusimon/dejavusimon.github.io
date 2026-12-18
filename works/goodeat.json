@@ -39,7 +39,7 @@
       {
         "type": "image",
         "src": "assets/work/goodeat/hero.webp",
-        "alt": "GoodEat open on a phone, showing the shared family food book",
+        "alt": "GoodEat open on an iPhone leaning against a framed red-and-black ink painting: an isometric pixel kitchen labelled Dining In above a pixel globe surrounded by food labelled Eating Out",
         "wide": true
       }
     ]
@@ -61,11 +61,9 @@
             "What sets it apart: home cooking and eating out live in one shared book, with a game layer on top (badges, a food map, a spin wheel) that makes it fun to come back to."
           ],
           "media": {
-            "type": "video",
-            "src": "assets/work/goodeat/overview.mp4",
-            "label": "Video: moving through GoodEat on a phone, from the home screen to a recipe",
-            "height": 371,
-            "contain": true
+            "type": "image",
+            "src": "assets/work/goodeat/overview.webp",
+            "alt": "Three GoodEat 2.0 screens: the home screen with its pixel kitchen and globe, the recipe collection, and a recipe page"
           }
         },
         {
@@ -104,9 +102,7 @@
           "media": {
             "type": "image",
             "src": "assets/work/goodeat/context.webp",
-            "alt": "A recipe page in GoodEat: ingredients, then steps with photos",
-            "height": 371,
-            "contain": true
+            "alt": "A GoodEat recipe page with the dish photo, ingredient chips and the bowls and cookware it needs, beside cook mode showing step 6 of 14 with a video and a timer"
           }
         },
         {
@@ -144,45 +140,34 @@
         {
           "type": "steps",
           "label": "Process",
-          "heading": "From a log for two to a home for families",
+          "heading": "Four builds in four months",
           "items": [
             {
-              "title": "Build for two",
-              "text": "A web app on Google Apps Script, with Google Sheets as the database and Drive for photos, saved to both our home screens."
+              "title": "Kitchen Log · Aug 2026",
+              "text": "A restaurant-menu style log in Apple's Liquid Glass look, data in our Google Drive. It worked, but read like a settings panel, not a kitchen."
             },
             {
-              "title": "Add English",
-              "text": "A 中文 / English switch covering every screen."
+              "title": "Pixel rewrite · late Aug",
+              "text": "From my own Stardew Valley-style mockup: collect dishes like a Pokédex, with wood signboards, ink borders and four tabs."
             },
             {
-              "title": "Rebuild as 2.0",
-              "text": "Screen by screen, starting with the home page, in a Stardew Valley-style pixel look."
+              "title": "1.0, two doors · Sep",
+              "text": "Home cooking and eating out split in two. Adds a pixel font, the English switch, fridge shelves, cook mode, a food map, rankings and smart import."
             },
             {
-              "title": "Open to other households",
-              "text": "One deployment with separate data for each family, invite links and a community hub."
+              "title": "2.0, a place to live in · Nov",
+              "text": "Text doors become isometric scenes with day and night art, and every control a wooden medallion. Adds the cork board, AI cookware and avatars."
             },
             {
-              "title": "Add AI tools",
-              "text": "Recipe import from 小红书 text or screenshots, and the cookware each step needs, with Google Gemini."
-            },
-            {
-              "title": "Test with other families",
-              "text": "First-visit tip cards guide each invited household."
+              "title": "Open to other families",
+              "text": "One server with separate data, invite links and a community view for each household; first-visit tips guide new families, now in testing."
             }
           ],
           "strip": [
             {
               "type": "image",
-              "src": "assets/work/goodeat/process-1.webp",
-              "alt": "The first version of GoodEat, before the pixel redesign",
-              "wide": true,
-              "contain": true
-            },
-            {
-              "type": "image",
-              "src": "assets/work/goodeat/process-2.webp",
-              "alt": "The 2.0 home screen in its pixel style",
+              "src": "assets/work/goodeat/process-builds.webp",
+              "alt": "The same home and menu screens across four builds, left to right: the dark Liquid Glass Kitchen Log, the pixel collection grid, 1.0's two wooden doors, and 2.0's isometric kitchen and globe",
               "wide": true,
               "contain": true
             }
@@ -237,8 +222,7 @@
                 {
                   "type": "image",
                   "src": "assets/work/goodeat/tech-thumbnails.webp",
-                  "alt": "The dish photo grid, loaded from thumbnails kept in the sheet",
-                  "contain": true
+                  "alt": "The recipe collection grid: pixelated dish photos numbered #001 to #007 with star ratings"
                 }
               ]
             },
@@ -250,21 +234,19 @@
                 {
                   "type": "image",
                   "src": "assets/work/goodeat/tech-fridge.webp",
-                  "alt": "The fridge board with ingredients sorted onto shelves",
-                  "contain": true
+                  "alt": "The fridge: ingredients as green chips on shelves such as Veg & Mushrooms and Aromatics, with an expired item in red"
                 }
               ]
             },
             {
-              "value": "6 screenshots",
+              "value": "6 shots",
               "title": "Smart import",
               "text": "Gemini turns 小红书 share text, or up to six screenshots, into a draft recipe to check before saving.",
               "media": [
                 {
                   "type": "image",
                   "src": "assets/work/goodeat/tech-import.webp",
-                  "alt": "A draft recipe made from imported screenshots, ready to check",
-                  "contain": true
+                  "alt": "The Smart Import sheet with two choices: paste text from Xiaohongshu, or a few screenshots of the note"
                 }
               ]
             },
@@ -276,8 +258,7 @@
                 {
                   "type": "image",
                   "src": "assets/work/goodeat/loading.webp",
-                  "alt": "GoodEat's loading screen: a row of pixel foods and a snake above 正在载入… (loading)",
-                  "contain": true
+                  "alt": "GoodEat's loading screen: a pixel snake chasing a row of pixel foods above the word Loading"
                 }
               ]
             }
@@ -292,8 +273,7 @@
               "media": {
                 "type": "image",
                 "src": "assets/work/goodeat/detail-homescreen.webp",
-                "alt": "GoodEat saved to an iPhone home screen, opening like a native app",
-                "contain": true
+                "alt": "GoodEat's pixel wok icon in an iPhone home-screen folder among other apps"
               },
               "title": "A web app that behaves like a phone app",
               "text": "A small home-screen page on GitHub Pages wraps the app, keeping settings, screen-awake, tilt sensing and keyboard sizing working on iPhone."
@@ -301,50 +281,65 @@
             {
               "media": {
                 "type": "image",
-                "src": "assets/work/goodeat/detail-households.webp",
-                "alt": "Visiting another family's kitchen in read-only mode",
-                "contain": true
+                "src": "assets/work/goodeat/detail-cork.webp",
+                "alt": "The cork board on the home screen: pinned notes for food to use soon, such as yoghurt 32 days past, above an Open fridge button"
               },
-              "title": "Many families, one server",
-              "text": "Each household gets its own data and invite key. Our own household can be locked, and you can visit a friend's kitchen read-only."
-            },
-            {
-              "media": {
-                "type": "image",
-                "src": "assets/work/goodeat/community.webp",
-                "alt": "The community view: family bubbles floating on a dark pixel canvas under a wooden GoodEat sign",
-                "contain": true
-              },
-              "title": "The community view",
-              "text": "A pixel canvas of floating bubbles, each sized by a family's recipe count and moved by tilting the phone; linked families drift together."
+              "title": "A cork board for the fridge",
+              "text": "Pinned notes on the home screen show what to use up soon and what to buy, so the fridge gets checked without opening it."
             },
             {
               "media": {
                 "type": "image",
                 "src": "assets/work/goodeat/detail-cook.webp",
-                "alt": "Cook mode: one step on a card, with its photo and the cookware it needs",
-                "contain": true
+                "alt": "Cook mode: step 6 of 14 on a single card, with a video of caramelising sugar and the step written below"
               },
               "title": "Cook mode",
-              "text": "One swipeable card per step, with the step's photo, the cookware it needs, and a pixel firework when you finish."
+              "text": "One swipeable card per step, with the step's photo or video, the cookware it needs, a timer, and a pixel firework when you finish."
+            },
+            {
+              "media": {
+                "type": "image",
+                "src": "assets/work/goodeat/detail-map.webp",
+                "alt": "The Food Map: a pixel world map with red pins, titled 11 cities, 14 meals"
+              },
+              "title": "A map of meals out",
+              "text": "Every restaurant meal is pinned to its city, and each person keeps their own head-to-head ranking of the dishes."
+            },
+            {
+              "media": {
+                "type": "image",
+                "src": "assets/work/goodeat/community.webp",
+                "alt": "The community view: our family's bubble of pixel avatars and dish photos, with a second household shown only as two coloured dots"
+              },
+              "title": "Many families, one server",
+              "text": "Each household gets its own data and invite key. On the community view each family is a bubble sized by its recipe count, moved by tilting the phone."
+            },
+            {
+              "media": {
+                "type": "image",
+                "src": "assets/work/goodeat/detail-badges.webp",
+                "alt": "Been Around badges: Table Opened unlocked, with locked ??? badges showing progress such as 14 / 30"
+              },
+              "title": "Reasons to come back",
+              "text": "Fourteen badges, plus one hidden, for cooking and eating out, with locked ones showing how close you are."
             }
           ]
         },
         {
           "type": "retro",
-          "finalsLabel": "In daily use",
+          "finalsLabel": "GoodEat 2.0",
           "finals": [
             {
               "src": "assets/work/goodeat/final-1.webp",
-              "alt": "GoodEat in use at home"
+              "alt": "The 2.0 home screen by day and by night, when the kitchen lamps come on"
             },
             {
               "src": "assets/work/goodeat/final-2.webp",
-              "alt": "GoodEat in use at home"
+              "alt": "The recipe collection, and the What to eat today spin wheel"
             },
             {
               "src": "assets/work/goodeat/final-3.webp",
-              "alt": "GoodEat in use at home"
+              "alt": "The shopping list on the cork board, and cook mode mid-recipe"
             }
           ],
           "label": "Looking back",
