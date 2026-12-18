@@ -1469,6 +1469,7 @@
                     "Digital content shown courtesy of Tim Hortons and belongs to Tim Hortons."],
     "viso": ["Work carried out at VISO Inc. All intellectual property, product designs and technical drawings belong to VISO Inc. and its clients. Sensitive proprietary data and identifiers have been redacted.",
              "Client names, trademarks and content shown belong to their respective owners and appear for portfolio purposes only."],
+    "goodeat": ["Personal project, designed and developed by Simon Su."],
   };
   const sideWorks = () => cards.map(el => el.querySelector(`.face--front .panel--${MODES[mode].panel} .cover-sketch[data-slug]`)).filter(Boolean)
     .map(i => ({ slug: i.dataset.slug, name: i.alt.split(",")[0] }));

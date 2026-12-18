@@ -61,9 +61,9 @@
             "What sets it apart: home cooking and eating out live in one shared book, with a game layer on top (badges, a food map, a spin wheel) that makes it fun to come back to."
           ],
           "media": {
-            "type": "image",
-            "src": "assets/work/goodeat/overview.webp",
-            "alt": "Three GoodEat 2.0 screens: the home screen with its pixel kitchen and globe, the recipe collection, and a recipe page"
+            "type": "video",
+            "src": "assets/work/goodeat/overview.mp4",
+            "label": "Video: moving through GoodEat 2.0 on an iPhone: the loading snake, the fridge, the food map and the home screen"
           }
         },
         {
