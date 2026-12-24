@@ -1,0 +1,385 @@
+{
+  "$schema": "work.schema.json",
+  "version": 1,
+  "slug": "portfolio-site",
+  "section": "digital",
+  "card": {
+    "slot": 1,
+    "title": "Portfolio Website",
+    "client": "Personal project",
+    "highlight": "Built from scratch: no template, no framework",
+    "sketch": "assets/work/portfolio-site-sketch.webp",
+    "sketchAlt": "Portfolio website, the flipping section card, white ink sketch",
+    "marker": "assets/work/portfolio-site-render.webp"
+  },
+  "head": {
+    "kicker": "Personal project",
+    "title": "Portfolio Website",
+    "lede": "My own portfolio, designed by me and built from scratch with Claude (AI) as the developer. One split-flap card, like an airport departures board, flips the whole site between three lenses: Physical, Digital and Frames. It replaces a Squarespace template and shows how I work, from ink sketch to finished product.",
+    "gap": 12,
+    "facts": [
+      {
+        "label": "Client",
+        "value": "Personal, self-initiated"
+      },
+      {
+        "label": "Role",
+        "value": "Designer & creative director"
+      },
+      {
+        "label": "Timeline",
+        "value": "Nov 2026 – present"
+      },
+      {
+        "label": "Reach",
+        "value": "164 commits · 15 works · tested on real phones"
+      }
+    ],
+    "heroes": [
+      {
+        "type": "image",
+        "src": "assets/work/portfolio-site/hero.gif",
+        "alt": "The portfolio running on a MacBook Air and an iPhone in a white light box: the handwritten opening note on both screens, the page flipping between its light, dark and colourful sides",
+        "wide": true
+      }
+    ]
+  },
+  "parts": [
+    {
+      "id": "portfolio-site",
+      "name": "Portfolio Website",
+      "summary": "A hand-drawn, mechanical portfolio with three lenses on one grid.",
+      "role": "Designer & creative director",
+      "years": "2026 – present",
+      "blocks": [
+        {
+          "type": "split",
+          "label": "Overview",
+          "heading": "Three lenses, one card",
+          "body": [
+            "I'm an industrial designer moving into digital, so the site has to show both. Every card on the grid has three faces, and a single section card flips them all: Physical (objects, light theme), Digital (interfaces, dark theme) and Frames (street photography, each photo backed by a map of where it was taken).",
+            "Covers show my ink sketch first and the marker render on hover, so each project opens on its process."
+          ],
+          "media": {
+            "type": "image",
+            "src": "assets/work/portfolio-site/overview.webp",
+            "alt": "The same grid through all three lenses side by side: Physical with ink-sketch covers, Digital in white on black, and Frames with street photos"
+          }
+        },
+        {
+          "type": "stats",
+          "label": "Highlights",
+          "gap": 20,
+          "columns": 4,
+          "items": [
+            {
+              "value": "3",
+              "text": "Sides: Physical, Digital and Frames, one card flips between them"
+            },
+            {
+              "value": "0",
+              "text": "Frameworks or templates: plain HTML, CSS and JavaScript on GitHub Pages"
+            },
+            {
+              "value": "~3,400",
+              "text": "Lines of code, no libraries"
+            },
+            {
+              "value": "164",
+              "text": "Commits in five weeks, Nov–Dec 2026"
+            }
+          ]
+        },
+        {
+          "type": "split",
+          "reverse": true,
+          "label": "The brief",
+          "heading": "A portfolio that works like an object",
+          "body": [
+            "My Squarespace site was down, and it looked like every other template. I wanted the site itself to prove the move from physical to digital: hand-drawn, mechanical, and built by me.",
+            "The hard part: I'm not a front-end developer, so I directed Claude as the developer. Every decision was specified, mocked up, reviewed and tested on real phones before it went live, and the site had to stay private on free, public hosting until enough work was ready."
+          ],
+          "media": {
+            "type": "image",
+            "src": "assets/work/portfolio-site/context.webp",
+            "alt": "Where it started on 12 November: a white page with DEJAVUSIMON and 'portfolio in progress'"
+          }
+        },
+        {
+          "type": "cards",
+          "label": "Goals",
+          "heading": "What it had to do",
+          "columns": 3,
+          "items": [
+            {
+              "title": "One grid, three sides",
+              "text": "Physical, Digital and Frames on the same cards, one flip apart."
+            },
+            {
+              "title": "Process first",
+              "text": "My ink sketch on every cover, the marker render on hover."
+            },
+            {
+              "title": "Feel like an object",
+              "text": "Real 3D folds, weight and a small bounce in every flip."
+            },
+            {
+              "title": "A template I can fill fast",
+              "text": "One JSON file per project, written from a questionnaire I fill in Google Docs."
+            },
+            {
+              "title": "Private until ready",
+              "text": "Encrypted on a public host, opened with a hidden gesture and a PIN."
+            },
+            {
+              "title": "Easy for recruiters",
+              "text": "A one-click résumé now; pages search engines and AI assistants can read once it opens."
+            }
+          ]
+        },
+        {
+          "type": "steps",
+          "label": "Process",
+          "heading": "From a placeholder to a pipeline",
+          "items": [
+            {
+              "title": "Placeholder and brand · 12 Nov",
+              "text": "A 'portfolio in progress' page, the ≈ logo and icon set, and my own colour and type tokens."
+            },
+            {
+              "title": "Grid and section card · Nov",
+              "text": "Three-faced cards and the split-flap card; a zipper intro, later replaced by my handwritten note on what ≈ means."
+            },
+            {
+              "title": "Private gate · Nov",
+              "text": "The whole build sealed into one encrypted file behind a maintenance page; tap the gear five times, then the PIN."
+            },
+            {
+              "title": "Project template · late Nov – Dec",
+              "text": "Halo & Ribbon laid out on a Claude design canvas I edit myself, then turned into a JSON template with eight block types."
+            },
+            {
+              "title": "Content pipeline · Dec",
+              "text": "A questionnaire and photo folders per project in Google Drive, a tracker sheet, and pages built in batches."
+            }
+          ],
+          "strip": [
+            {
+              "type": "image",
+              "src": "assets/work/portfolio-site/process-builds.webp",
+              "alt": "Four stages of the site: the 12 November placeholder, the zipper intro, the first card grid, and today's home page",
+              "wide": true,
+              "contain": true
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "label": "Iterations",
+          "heading": "What real devices changed",
+          "gap": 20,
+          "header": [
+            "We found",
+            "So we"
+          ],
+          "rows": [
+            [
+              "A tester in mainland China got 'wrong PIN' with the right PIN",
+              "Download in retryable pieces with an integrity check, show a live loading percentage, and use our own keypad, since a Chinese keyboard reordered the digits"
+            ],
+            [
+              "Videos went blank on iPhone after switching Halo ↔ Ribbon",
+              "Turn the page with still frames instead of copying the video"
+            ],
+            [
+              "Each side scrolled past its own work",
+              "End every side at its last row"
+            ],
+            [
+              "Drawings flew through the text when a cover opened into its page",
+              "Hold the words until the drawings land"
+            ],
+            [
+              "Animations stuttered on iOS as the browser toolbar slid away",
+              "Calculate sizes instead of measuring them mid-animation"
+            ],
+            [
+              "Project text was unreadable on the dark Digital side",
+              "Give the page template a dark version"
+            ]
+          ]
+        },
+        {
+          "type": "tech",
+          "label": "Technical highlights",
+          "heading": "What makes it work",
+          "items": [
+            {
+              "value": "AES-256",
+              "title": "A site sealed with a PIN",
+              "text": "gzip, then AES-256-GCM with a key from PBKDF2 (600,000 rounds); the PIN is never in the page.",
+              "media": [
+                {
+                  "type": "image",
+                  "src": "assets/work/portfolio-site/tech-gate.webp",
+                  "alt": "The phone gate: four PIN boxes above the site's own number keypad"
+                }
+              ]
+            },
+            {
+              "value": "8 blocks",
+              "title": "One JSON file per page",
+              "text": "A script writes each project page from its file and checks it rebuilds exactly.",
+              "media": [
+                {
+                  "type": "image",
+                  "src": "assets/work/portfolio-site/tech-json.webp",
+                  "alt": "A project's JSON file: slug, section, title, then a list of eight block types"
+                }
+              ]
+            },
+            {
+              "value": "90%",
+              "title": "Desktop at browser-zoom scale",
+              "text": "A script generates the whole desktop stylesheet at 90%; phones keep full size.",
+              "media": [
+                {
+                  "type": "image",
+                  "src": "assets/work/portfolio-site/tech-scale.webp",
+                  "alt": "The home page on desktop beside the same page on a phone"
+                }
+              ]
+            },
+            {
+              "value": "16 px",
+              "title": "Continuous corners",
+              "text": "Squircle corners from a generated SVG clip path, on moving parts too.",
+              "media": [
+                {
+                  "type": "image",
+                  "src": "assets/work/portfolio-site/tech-corners.webp",
+                  "alt": "A continuous squircle corner drawn over a plain rounded corner"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "details",
+          "label": "Details",
+          "heading": "Where the hard work went",
+          "items": [
+            {
+              "media": {
+                "type": "image",
+                "src": "assets/work/portfolio-site/detail-flap.webp",
+                "alt": "The section card mid-flip, with the work cards turning over one after another"
+              },
+              "title": "A split-flap card in real 3D",
+              "text": "The top half folds out of the page and lifts every few seconds as a hint; each flip turns every card in reading order and switches the theme."
+            },
+            {
+              "media": {
+                "type": "image",
+                "src": "assets/work/portfolio-site/detail-handoff.webp",
+                "alt": "Halo & Ribbon's cover splitting into its two drawings as the page opens"
+              },
+              "title": "Cover into page",
+              "text": "On Halo & Ribbon the marker drawing splits, each half flies into its render, and the text waits for them to land."
+            },
+            {
+              "media": {
+                "type": "image",
+                "src": "assets/work/portfolio-site/detail-topbar.webp",
+                "alt": "After scrolling: the title card folded down to the ≈ logo, and the section card to its icon"
+              },
+              "title": "A top bar that folds to the logo",
+              "text": "On scroll the title card shrinks frame by frame until only the ≈ is left."
+            },
+            {
+              "media": {
+                "type": "image",
+                "src": "assets/work/portfolio-site/detail-404.webp",
+                "alt": "The 404 page: hand-lettered 404, a note, and a UFO doodle dodging sketches"
+              },
+              "title": "A 404 worth getting lost on",
+              "text": "Hand-lettered 404, a UFO doodle dodging my cover sketches, and a 'Back to work' stack that riffles through all three sides."
+            },
+            {
+              "media": {
+                "type": "image",
+                "src": "assets/work/portfolio-site/detail-map.webp",
+                "alt": "A Frames photo flipped to a hand-styled street map of where it was taken"
+              },
+              "title": "Frames with a sense of place",
+              "text": "Tap a photo and it flips to a hand-styled map with the street name in the local script."
+            },
+            {
+              "media": {
+                "type": "image",
+                "src": "assets/work/portfolio-site/detail-resume.webp",
+                "alt": "The résumé button with a download arrow dropping through the title card"
+              },
+              "title": "The résumé button",
+              "text": "An arrow drops through the title card in line with the download icon, and the bio and links appear one by one as the plus slides past."
+            }
+          ]
+        },
+        {
+          "type": "retro",
+          "finalsLabel": "In the browser",
+          "finals": [
+            {
+              "src": "assets/work/portfolio-site/final-1.webp",
+              "alt": "The Frames side: street photos with their colours glowing behind the grid"
+            },
+            {
+              "src": "assets/work/portfolio-site/final-2.webp",
+              "alt": "The GoodEat project page on the dark Digital side"
+            },
+            {
+              "src": "assets/work/portfolio-site/final-3.webp",
+              "alt": "Three phone screens: the opening note, the grid, and the Halo & Ribbon page"
+            }
+          ],
+          "label": "Looking back",
+          "columns": [
+            {
+              "heading": "The issue",
+              "text": "Still private. The site sits behind the PIN, so search engines and recruiters can't find it yet, and only 2 of 15 project pages are done. The whole site is one sealed 13 MB file, so the first load is slow on weak connections, and every change needs a rebuild and reseal."
+            },
+            {
+              "heading": "Opportunity: open the front door",
+              "text": "Make the finished pages public and easy to find.",
+              "points": [
+                {
+                  "term": "Own address",
+                  "text": "Move to dejavusimon.com."
+                },
+                {
+                  "term": "Readable pages",
+                  "text": "A pre-rendered page per address with titles, descriptions, structured data and a sitemap."
+                },
+                {
+                  "term": "Lighter loads",
+                  "text": "Fill the remaining pages through the questionnaire, and load each page only when it's opened."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "close": {
+    "label": "Reflection",
+    "heading": "AI made me the developer, but I still had to be the designer",
+    "body": [
+      "Claude wrote the code; my job was to say exactly what I wanted, reject what didn't feel right, and test it on real phones. \"Mock up first, push only on approval\" kept every change a design decision."
+    ]
+  },
+  "legal": [
+    "Personal project, designed by Simon Su and built with Claude.",
+    "Project images belong to their owners; Halo & Ribbon appears courtesy of VISO Inc. and Tim Hortons."
+  ]
+}
